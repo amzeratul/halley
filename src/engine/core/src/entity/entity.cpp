@@ -376,7 +376,7 @@ EntityId Entity::getEntityId() const
 	return entityId;
 }
 
-void Entity::sortChildrenByInstanceUUIDs(const Vector<UUID>& uuids)
+void Entity::sortChildrenByInstanceUUIDs(const Vector<UUIDv4>& uuids)
 {
 	const size_t nChildren = children.size();
 

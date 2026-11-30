@@ -44,7 +44,7 @@ namespace Halley {
 		ConfigNode& getOptions() { return options; }
 		const ConfigNode& getOptions() const { return options; }
 
-		virtual UUID getSessionSeed() const { return {}; }
+		virtual UUIDv4 getSessionSeed() const { return {}; }
 
 	private:
 		ConfigNode options;

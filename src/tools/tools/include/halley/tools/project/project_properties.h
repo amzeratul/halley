@@ -13,7 +13,7 @@ namespace Halley {
     public:
 		ProjectProperties(Path propertiesFile);
 
-        const UUID& getUUID() const;
+        const UUIDv4& getUUID() const;
     	
 		const String& getName() const;
 		void setName(String name);
@@ -48,7 +48,7 @@ namespace Halley {
 
 	private:
 		const Path& propertiesFile;
-    	UUID uuid;
+    	UUIDv4 uuid;
 		String name;
     	String assetPackManifest;
         String binName;

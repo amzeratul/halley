@@ -255,8 +255,8 @@ namespace Halley {
         void processMessages(Time time, Vector<ScriptStateThread>& pending);
         void processControlEvents(Time time, Vector<ScriptStateThread>& pending);
 
-    	EntityId getEntityIdFromUUID(const UUID& uuid) const override;
-        UUID getUUIDFromEntityId(EntityId id) const override;
+    	EntityId getEntityIdFromUUID(const UUIDv4& uuid) const override;
+        UUIDv4 getUUIDFromEntityId(EntityId id) const override;
         World* getEntityFactoryContextWorld() const override;
     };
 }

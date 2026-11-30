@@ -264,7 +264,7 @@ std::shared_ptr<UIWidget> SelectEntityWidget::makeChooseWindow(std::function<voi
 void SelectEntityWidget::goToValue(KeyMods keyMods)
 {
 	if (entityEditor && !value.isEmpty()) {
-		entityEditor->goToEntity(UUID(value));
+		entityEditor->goToEntity(UUIDv4(value));
 	}
 }
 
@@ -297,7 +297,7 @@ void SelectEntityWidget::onValueChanged(const String& value)
 {
 	info.reset();
 	if (entityEditor && !value.isEmpty()) {
-		const auto uuid = UUID(value);
+		const auto uuid = UUIDv4(value);
 		const auto newInfo = entityEditor->getEntityInfo(uuid);
 		if (newInfo.uuid == uuid) {
 			info = newInfo;

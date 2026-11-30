@@ -91,7 +91,7 @@ UIDefinition::FindResult UIDefinition::findUUID(ConfigNode* parent, int childIdx
 void UIDefinition::assignIds(ConfigNode& node)
 {
 	if (!node.hasKey("uuid") || node["uuid"].getType() == ConfigNodeType::Undefined) {
-		node["uuid"] = UUID::generate().toString();
+		node["uuid"] = UUIDv4::generate().toString();
 	}
 	if (node.hasKey("children")) {
 		for (auto& c: node["children"].asSequence()) {

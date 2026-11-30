@@ -26,7 +26,7 @@ namespace Halley {
 	class SystemMessage;
 	class SystemMessageDestination;
 	struct SystemMessageContext;
-	class UUID;
+	class UUIDv4;
 	class ConfigNode;
 	class RenderContext;
 	class Entity;
@@ -103,8 +103,8 @@ namespace Halley {
 
 		EntityRef createEntity(String name = "", std::optional<EntityRef> parent = {});
 		EntityRef createEntity(String name, EntityId parentId);
-		EntityRef createEntity(UUID uuid, String name, EntityId parentId);
-		EntityRef createEntity(UUID uuid, String name = "", std::optional<EntityRef> parent = {}, WorldPartitionId worldPartition = 0);
+		EntityRef createEntity(UUIDv4 uuid, String name, EntityId parentId);
+		EntityRef createEntity(UUIDv4 uuid, String name = "", std::optional<EntityRef> parent = {}, WorldPartitionId worldPartition = 0);
 
 		void moveEntitiesFrom(World& other, std::optional<WorldPartitionId> worldPartition, bool otherIsAboutToBeDestroyed = false);
 
@@ -118,7 +118,7 @@ namespace Halley {
 		ConstEntityRef tryGetEntity(EntityId id) const;
 		Entity* tryGetRawEntity(EntityId id);
 		const Entity* tryGetRawEntity(EntityId id) const;
-		std::optional<EntityRef> findEntity(const UUID& id);
+		std::optional<EntityRef> findEntity(const UUIDv4& id);
 
 		size_t numEntities() const;
 		Vector<EntityRef> getEntities();
@@ -176,7 +176,7 @@ namespace Halley {
 		void setEditor(bool isEditor);
 		bool isEditor() const;
 
-		void onEntityDestroyed(const UUID& uuid);
+		void onEntityDestroyed(const UUIDv4& uuid);
 		bool isTerminating() const;
 
 		float getTransform2DAnisotropy() const;
@@ -250,7 +250,7 @@ namespace Halley {
 
 		void setName(const String& name);
 		const String& getName() const;
-		const UUID& getUUID() const;
+		const UUIDv4& getUUID() const;
 
 		void generateMemoryReport() const;
 
@@ -283,7 +283,7 @@ namespace Halley {
 		
 		Vector<Entity*> entities;
 		Vector<Entity*> entitiesPendingCreation;
-		HashMap<UUID, Entity*> uuidMap;
+		HashMap<UUIDv4, Entity*> uuidMap;
 
 		Vector<std::unique_ptr<Family>> families;
 		HashMap<FamilyMaskType, Vector<Family*>> familyCache;
@@ -303,7 +303,7 @@ namespace Halley {
 		HashMap<int, Vector<std::pair<MessageEntry, EntityId>>> entityMessageInbox;
 
 		String name;
-		UUID uuid;
+		UUIDv4 uuid;
 
 		uint32_t familyRevision = 0;
 

@@ -49,7 +49,7 @@ bool DynamicLibrary::load(bool withAnotherName)
 		auto tmpPath = getTempPath();
 		create_directories(tmpPath);
 		
-		libPath = (std::filesystem::path(tmpPath) / String("halley-" + UUID::generate().toString() + ".dll").cppStr()).string();
+		libPath = (std::filesystem::path(tmpPath) / String("halley-" + UUIDv4::generate().toString() + ".dll").cppStr()).string();
 
 		std::error_code ec;
 		bool success = false;

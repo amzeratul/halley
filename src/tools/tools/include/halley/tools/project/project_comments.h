@@ -72,13 +72,13 @@ namespace Halley {
     	void waitForLoad();
         bool isLoaded() const;
 
-        Vector<std::pair<UUID, const ProjectComment*>> getComments(const String& scene) const;
-        const ProjectComment& getComment(const UUID& id) const;
+        Vector<std::pair<UUIDv4, const ProjectComment*>> getComments(const String& scene) const;
+        const ProjectComment& getComment(const UUIDv4& id) const;
 
-        UUID addComment(ProjectComment comment);
-        void deleteComment(const UUID& id);
-        void setComment(const UUID& id, ProjectComment comment);
-        void updateComment(const UUID& id, std::function<void(ProjectComment&)> f, bool immediate = false);
+        UUIDv4 addComment(ProjectComment comment);
+        void deleteComment(const UUIDv4& id);
+        void setComment(const UUIDv4& id, ProjectComment comment);
+        void updateComment(const UUIDv4& id, std::function<void(ProjectComment&)> f, bool immediate = false);
         void exportAll(std::optional<ProjectCommentCategory> category, const Path& path);
 
         uint64_t getVersion() const;
@@ -90,10 +90,10 @@ namespace Halley {
         Time monitorTime = 0;
         Time saveTimeout = 0;
 
-        HashMap<UUID, ProjectComment> comments;
+        HashMap<UUIDv4, ProjectComment> comments;
         uint64_t version = 0;
-        HashSet<UUID> toSave;
-        HashMap<UUID, uint64_t> lastSeenHash;
+        HashSet<UUIDv4> toSave;
+        HashMap<UUIDv4, uint64_t> lastSeenHash;
 
         Mutex mutex;
         ConditionVariable loadWait;
@@ -101,11 +101,11 @@ namespace Halley {
 
         void loadAll();
         void savePending();
-        void saveFile(const UUID& id, const ProjectComment& comment);
-        bool loadFile(const UUID& id, const Path& path);
-        void deleteFile(const UUID& id);
+        void saveFile(const UUIDv4& id, const ProjectComment& comment);
+        bool loadFile(const UUIDv4& id, const Path& path);
+        void deleteFile(const UUIDv4& id);
 
-        Path getPath(const UUID& id) const;
-        UUID getUUID(const Path& path) const;
+        Path getPath(const UUIDv4& id) const;
+        UUIDv4 getUUID(const Path& path) const;
     };
 }

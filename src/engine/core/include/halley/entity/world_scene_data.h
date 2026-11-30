@@ -9,7 +9,7 @@ namespace Halley {
     	explicit WorldSceneData(World& world);
 
     	std::optional<EntityNodeData> tryGetWriteableEntityNodeData(const String& id) override;
-        std::pair<Vector<UUID>, Vector<EntityData*>> getWriteableEntityDatas(gsl::span<const UUID> ids) override;
+        std::pair<Vector<UUIDv4>, Vector<EntityData*>> getWriteableEntityDatas(gsl::span<const UUIDv4> ids) override;
         std::optional<ConstEntityNodeData> tryGetEntityNodeData(const String& id) override;
         void reloadEntities(gsl::span<const String> ids, gsl::span<const EntityData*> datas) override;
         EntityTree getEntityTree() const override;

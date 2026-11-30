@@ -46,10 +46,10 @@ namespace Halley {
 
     	void setupTools(UIList& toolList, ISceneEditorGizmoCollection& gizmoCollection) override;
 
-    	void setSelectedEntities(Vector<UUID> uuids, Vector<EntityData*> datas) override;
-    	void setEntityHighlightedOnList(const UUID& id, bool forceShow) override;
+    	void setSelectedEntities(Vector<UUIDv4> uuids, Vector<EntityData*> datas) override;
+    	void setEntityHighlightedOnList(const UUIDv4& id, bool forceShow) override;
 
-		void showEntity(const UUID& id) override;
+		void showEntity(const UUIDv4& id) override;
 		void onToolSet(String& tool, String& componentName, String& fieldName) override;
     	
 		std::shared_ptr<UIWidget> makeCustomUI() override;
@@ -159,7 +159,7 @@ namespace Halley {
 		std::optional<Vector2f> mousePos;
     	std::optional<Vector2f> holdMouseStart;
     	std::optional<Rect4f> selBox;
-		Vector<UUID> selBoxStartSelectedEntities;
+		Vector<UUIDv4> selBoxStartSelectedEntities;
 
 		AssetPreviewGenerator* assetPreviewGenerator = nullptr;
 
@@ -170,7 +170,7 @@ namespace Halley {
     	Vector2f roundPosition(Vector2f pos) const;
 		Vector2f roundPosition(Vector2f pos, float zoom) const;
 		Vector2f roundCameraPosition(Vector2f pos, float zoom) const;
-    	EntityRef getEntity(const UUID& uuid) const;
+    	EntityRef getEntity(const UUIDv4& uuid) const;
 
     	bool doesAreaOverlapSprite(EntityRef& e, Rect4f area) const;
     	void onClick(const SceneEditorInputState& input, SceneEditorOutputState& output, bool canSelectSprite, bool canSelectEntities);

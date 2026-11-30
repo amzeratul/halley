@@ -56,8 +56,8 @@ namespace Halley {
 		IProjectWindow& getProjectWindow() const;
 
 		Vector<EntityInfo> getEntities() const override;
-		EntityInfo getEntityInfo(const UUID& uuid) const override;
-		void goToEntity(const UUID& uuid) override;
+		EntityInfo getEntityInfo(const UUIDv4& uuid) const override;
+		void goToEntity(const UUIDv4& uuid) override;
 
 		NonOwningAliveFlag getAliveFlag() override;
 		

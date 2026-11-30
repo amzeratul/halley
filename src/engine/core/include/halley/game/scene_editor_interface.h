@@ -31,7 +31,7 @@ namespace Halley {
 	class Prefab;
 	class ISceneEditorWindow;
 	class UIDebugConsoleController;
-	class UUID;
+	class UUIDv4;
 	class RenderContext;
     class World;
     class HalleyAPI;
@@ -227,10 +227,10 @@ namespace Halley {
         virtual void changeZoom(int amount, Vector2f cursorPosRelToCamera) = 0;
 		virtual float getZoom() const = 0;
 
-    	virtual void setSelectedEntities(Vector<UUID> uuids, Vector<EntityData*> datas) = 0;
-    	virtual void setEntityHighlightedOnList(const UUID& id, bool forceShow) = 0;
+    	virtual void setSelectedEntities(Vector<UUIDv4> uuids, Vector<EntityData*> datas) = 0;
+    	virtual void setEntityHighlightedOnList(const UUIDv4& id, bool forceShow) = 0;
 
-    	virtual void showEntity(const UUID& id) = 0;
+    	virtual void showEntity(const UUIDv4& id) = 0;
         virtual void onToolSet(String& tool, String& componentName, String& fieldName) = 0;
 
     	virtual std::shared_ptr<UIWidget> makeCustomUI() = 0;
@@ -341,7 +341,7 @@ namespace Halley {
 			return *result;
 		}
 		
-		virtual std::pair<Vector<UUID>, Vector<EntityData*>> getWriteableEntityDatas(gsl::span<const UUID> ids) = 0;
+		virtual std::pair<Vector<UUIDv4>, Vector<EntityData*>> getWriteableEntityDatas(gsl::span<const UUIDv4> ids) = 0;
 
 		void reloadEntity(const String& id, const EntityData* data = nullptr);
 		virtual void reloadEntities(gsl::span<const String> ids, gsl::span<const EntityData*> datas) = 0;
@@ -433,7 +433,7 @@ namespace Halley {
 
 		virtual Resources& getGameResources() const = 0;
 
-		virtual Vector<const EntityData*> getEntityDataStack(const UUID& instanceUUID) const = 0;
+		virtual Vector<const EntityData*> getEntityDataStack(const UUIDv4& instanceUUID) const = 0;
 
 		virtual IProject& getProject() const = 0;
 		virtual IProjectWindow& getIProjectWindow() const = 0;

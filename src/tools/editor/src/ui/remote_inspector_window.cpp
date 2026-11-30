@@ -68,5 +68,5 @@ void RemoteInspectorWindow::onWorldData(const InspectorWorldData& worldData)
 
 void RemoteInspectorWindow::setWorld(const String& id)
 {
-	curWorld = UUID::tryParse(id).value_or(UUID());
+	curWorld = UUIDv4::tryParse(id).value_or(UUIDv4());
 }

@@ -304,7 +304,7 @@ EntityFactoryContext::EntityFactoryContext(World& world, Resources& resources, i
 	}
 }
 
-EntityId EntityFactoryContext::getEntityIdFromUUID(const UUID& uuid) const
+EntityId EntityFactoryContext::getEntityIdFromUUID(const UUIDv4& uuid) const
 {
 	if (!uuid.isValid()) {
 		return EntityId();
@@ -317,7 +317,7 @@ EntityId EntityFactoryContext::getEntityIdFromUUID(const UUID& uuid) const
 	return EntityId();
 }
 
-UUID EntityFactoryContext::getUUIDFromEntityId(EntityId id) const
+UUIDv4 EntityFactoryContext::getUUIDFromEntityId(EntityId id) const
 {
 	if (auto e = world->tryGetEntity(id); e.isValid()) {
 		return e.getInstanceUUID();
@@ -344,14 +344,14 @@ void EntityFactoryContext::setEntities(Vector<EntityRef> entities)
 	this->entities = std::move(entities);
 }
 
-EntityRef EntityFactoryContext::getEntity(const UUID& uuid, bool allowPrefabUUID, bool allowWorldLookup) const
+EntityRef EntityFactoryContext::getEntity(const UUIDv4& uuid, bool allowPrefabUUID, bool allowWorldLookup) const
 {
 	if (!uuid.isValid()) {
 		return EntityRef();
 	}
 
 	if (allowPrefabUUID) {
-		const auto combined = UUID::xorUUIDs(uuid, getRootUUID());
+		const auto combined = UUIDv4::xorUUIDs(uuid, getRootUUID());
 		for (const auto& e: entities) {
  			if (e.getInstanceUUID() == uuid || e.getPrefabUUID() == uuid || e.getInstanceUUID() == combined) {
 				return e;
@@ -433,9 +433,9 @@ EntityId EntityFactoryContext::getCurrentEntityId() const
 	return curEntity;
 }
 
-UUID EntityFactoryContext::getRootUUID() const
+UUIDv4 EntityFactoryContext::getRootUUID() const
 {
-	UUID rootUUID;
+	UUIDv4 rootUUID;
 	if (entityData && entityData->getType() == IEntityData::Type::Data) {
 		if (const auto* rootEntity = dynamic_cast<const IEntityConcreteData*>(entityData)) {
 			rootUUID = rootEntity->getInstanceUUID();
@@ -459,7 +459,7 @@ void EntityFactoryContext::addToDelete(EntityRef entityRef)
 	toDelete.push_back(entityRef);
 }
 
-void EntityFactoryContext::removeDelete(UUID uuid)
+void EntityFactoryContext::removeDelete(UUIDv4 uuid)
 {
 	std_ex::erase_if(toDelete, [&](EntityRef entityRef) { return entityRef.getInstanceUUID() == uuid; });
 }
@@ -507,7 +507,7 @@ EntityRef EntityFactory::createEntity(const String& prefabName, EntityRef parent
 {
 	const auto trace = StackDebugTrace("prefabName", prefabName);
 
-	EntityData data(UUID::generate());
+	EntityData data(UUIDv4::generate());
 	data.setPrefab(prefabName);
 	const int mask = makeMask(EntitySerialization::Type::Prefab);
 	return createEntity(data, mask, parent, scene);
@@ -776,7 +776,7 @@ void EntityFactory::updateEntityChildren(EntityRef entity, const IEntityConcrete
 	}
 
 	// Ensure children order
-	Vector<UUID> childInstanceUUIDs;
+	Vector<UUIDv4> childInstanceUUIDs;
 	childInstanceUUIDs.reserve(nChildren);
 	for (size_t i = 0; i < nChildren; ++i) {
 		EntityDataAppliedDelta buffer;
@@ -905,7 +905,7 @@ void EntityFactory::collectExistingEntities(EntityRef entity, EntityFactoryConte
 	}
 }
 
-EntityRef EntityFactory::tryGetEntity(const UUID& instanceUUID, EntityFactoryContext& context, bool allowWorldLookup)
+EntityRef EntityFactory::tryGetEntity(const UUIDv4& instanceUUID, EntityFactoryContext& context, bool allowWorldLookup)
 {
 	HalleyAssertDev(instanceUUID.isValid());
 	const auto result = context.getEntity(instanceUUID, false, allowWorldLookup);
@@ -916,7 +916,7 @@ EntityRef EntityFactory::tryGetEntity(const UUID& instanceUUID, EntityFactoryCon
 	return EntityRef();
 }
 
-EntityRef EntityFactory::getEntity(const UUID& instanceUUID, EntityFactoryContext& context, bool allowWorldLookup)
+EntityRef EntityFactory::getEntity(const UUIDv4& instanceUUID, EntityFactoryContext& context, bool allowWorldLookup)
 {
 	auto result = tryGetEntity(instanceUUID, context, allowWorldLookup);
 	if (!result.isValid()) {
@@ -933,7 +933,7 @@ void EntityFactory::destroyEntity(EntityRef entity)
 	world.destroyEntity(entity);
 }
 
-EntityRef EntityFactory::tryGetMatchingEntity(const EntityDataDelta& delta, const std::optional<UUID>& uuid)
+EntityRef EntityFactory::tryGetMatchingEntity(const EntityDataDelta& delta, const std::optional<UUIDv4>& uuid)
 {
 	if (!uuid) {
 		return {};
@@ -950,7 +950,7 @@ EntityRef EntityFactory::tryGetMatchingEntity(const EntityDataDelta& delta, cons
 
 namespace {
 		
-	std::tuple<std::optional<EntityDataAppliedDelta>, std::shared_ptr<const Prefab>, UUID> prefabDeltaToEntityDataV2(const EntityDataDelta& delta, UUID entityUUID, Resources& resources, const EntityFactory::DebugInfo debugInfo)
+	std::tuple<std::optional<EntityDataAppliedDelta>, std::shared_ptr<const Prefab>, UUIDv4> prefabDeltaToEntityDataV2(const EntityDataDelta& delta, UUIDv4 entityUUID, Resources& resources, const EntityFactory::DebugInfo debugInfo)
 	{
 		if (delta.getPrefab()) {
 			auto prefab = resources.get<Prefab>(delta.getPrefab().value());
@@ -973,11 +973,11 @@ namespace {
 
 }
 
-std::pair<EntityRef, std::optional<UUID>> EntityFactory::loadEntityDelta(const EntityDataDelta& delta, const std::optional<UUID>& uuidSrc, int mask, const DebugInfo& debugInfo)
+std::pair<EntityRef, std::optional<UUIDv4>> EntityFactory::loadEntityDelta(const EntityDataDelta& delta, const std::optional<UUIDv4>& uuidSrc, int mask, const DebugInfo& debugInfo)
 {
-	std::optional<UUID> parentUUID;
+	std::optional<UUIDv4> parentUUID;
 	
-	const UUID& uuid = uuidSrc ? *uuidSrc : (delta.getInstanceUUID() ? *delta.getInstanceUUID() : UUID::generate());
+	const UUIDv4& uuid = uuidSrc ? *uuidSrc : (delta.getInstanceUUID() ? *delta.getInstanceUUID() : UUIDv4::generate());
 	EntityRef entity = uuidSrc ? getWorld().findEntity(uuid).value_or(EntityRef()) : EntityRef();
 
 	if (entity.isValid() && entity.getPrefabAssetId() == delta.getPrefab()) {
@@ -1015,12 +1015,12 @@ std::pair<EntityRef, std::optional<UUID>> EntityFactory::loadEntityDelta(const E
 	return std::make_pair(entity, parentUUID);
 }
 
-std::tuple<std::optional<EntityData>, std::shared_ptr<const Prefab>, UUID> EntityFactory::prefabDeltaToEntityData(const EntityDataDelta& delta, UUID entityUUID, const DebugInfo& debugInfo) const
+std::tuple<std::optional<EntityData>, std::shared_ptr<const Prefab>, UUIDv4> EntityFactory::prefabDeltaToEntityData(const EntityDataDelta& delta, UUIDv4 entityUUID, const DebugInfo& debugInfo) const
 {
 	return prefabDeltaToEntityData(delta, entityUUID, resources, debugInfo);
 }
 
-std::tuple<std::optional<EntityData>, std::shared_ptr<const Prefab>, UUID> EntityFactory::prefabDeltaToEntityData(const EntityDataDelta& delta, UUID entityUUID, Resources& resources, const DebugInfo& debugInfo)
+std::tuple<std::optional<EntityData>, std::shared_ptr<const Prefab>, UUIDv4> EntityFactory::prefabDeltaToEntityData(const EntityDataDelta& delta, UUIDv4 entityUUID, Resources& resources, const DebugInfo& debugInfo)
 {
 	if (delta.getPrefab()) {
 		auto prefab = resources.get<Prefab>(delta.getPrefab().value());

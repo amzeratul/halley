@@ -54,7 +54,7 @@ void CommentsGizmo::update(Time time, const ISceneEditor& sceneEditor, const Sce
 	}
 
 	bool changed = false;
-	std::optional<UUID> highlightedHandle;
+	std::optional<UUIDv4> highlightedHandle;
 	for (auto& handle: handles) {
 		const auto deltaPos = handle.update(inputState, handles);
 		if (deltaPos) {
@@ -62,7 +62,7 @@ void CommentsGizmo::update(Time time, const ISceneEditor& sceneEditor, const Sce
 		}
 
 		if (handle.isOver()) {
-			highlightedHandle = UUID(handle.getId());
+			highlightedHandle = UUIDv4(handle.getId());
 		}
 	}
 
@@ -75,7 +75,7 @@ void CommentsGizmo::update(Time time, const ISceneEditor& sceneEditor, const Sce
 	if (changed) {
 		for (auto& handle: handles) {
 			if (handle.isHeld()) {
-				comments.updateComment(UUID(handle.getId()), [&] (ProjectComment& comment)
+				comments.updateComment(UUIDv4(handle.getId()), [&] (ProjectComment& comment)
 				{
 					comment.pos = handle.getPosition() + getWorldOffset();
 				});
@@ -103,7 +103,7 @@ void CommentsGizmo::draw(Painter& painter, const ISceneEditor& sceneEditor) cons
 	const auto border = Vector2f(18, 18);
 
 	for (auto& handle: handles) {
-		const auto& comment = comments.getComment(UUID(handle.getId()));
+		const auto& comment = comments.getComment(UUIDv4(handle.getId()));
 
 		auto col = getCommentColour(comment.priority);
 		if (handle.isOver()) {
@@ -230,12 +230,12 @@ void CommentsGizmo::addComment(Vector2f pos, bool isWorldSpace)
 	});
 }
 
-void CommentsGizmo::editComment(const UUID& uuid, std::function<void(bool)> callback)
+void CommentsGizmo::editComment(const UUIDv4& uuid, std::function<void(bool)> callback)
 {
 	sceneEditorWindow.getUIRoot().addChild(std::make_shared<CommentEditWindow>(factory, comments, uuid, std::move(callback)));
 }
 
-void CommentsGizmo::deleteComment(const UUID& uuid)
+void CommentsGizmo::deleteComment(const UUIDv4& uuid)
 {
 	comments.deleteComment(uuid);
 	const auto id = uuid.toString();
@@ -246,7 +246,7 @@ void CommentsGizmo::deleteComments()
 {
 	for (auto& handle: handles) {
 		if (handle.isSelected()) {
-			comments.deleteComment(UUID(handle.getId()));
+			comments.deleteComment(UUIDv4(handle.getId()));
 		}
 	}
 	std_ex::erase_if(handles, [&](const auto& handle) { return handle.isSelected(); });
@@ -265,7 +265,7 @@ void CommentsGizmo::exportComments()
 	});
 }
 
-SceneEditorGizmoHandle CommentsGizmo::makeHandle(const UUID& uuid, Vector2f pos)
+SceneEditorGizmoHandle CommentsGizmo::makeHandle(const UUIDv4& uuid, Vector2f pos)
 {
 	const auto rect = Rect4f(-commentSize.x / 2, -commentSize.y / 2, commentSize.x, commentSize.y);
 
@@ -342,7 +342,7 @@ bool CommentsGizmo::canSelectEntities() const
 }
 
 
-CommentEditWindow::CommentEditWindow(UIFactory& factory, ProjectComments& comments, const UUID& uuid, Callback callback)
+CommentEditWindow::CommentEditWindow(UIFactory& factory, ProjectComments& comments, const UUIDv4& uuid, Callback callback)
 	: PopupWindow("commentEdit")
 	, factory(factory)
 	, comments(comments)

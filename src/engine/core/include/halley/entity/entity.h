@@ -204,12 +204,12 @@ namespace Halley {
 			return enabled;
 		}
 
-		const UUID& getPrefabUUID() const
+		const UUIDv4& getPrefabUUID() const
 		{
 			return prefabUUID;
 		}
 
-		const UUID& getInstanceUUID() const
+		const UUIDv4& getInstanceUUID() const
 		{
 			return instanceUUID;
 		}
@@ -229,7 +229,7 @@ namespace Halley {
 		bool hasReplacedComponents() const;
 		void deleteStaleComponents(ComponentDeleterTable& table);
 
-		void sortChildrenByInstanceUUIDs(const Vector<UUID>& uuids);
+		void sortChildrenByInstanceUUIDs(const Vector<UUIDv4>& uuids);
 
 		bool isEmpty() const;
 
@@ -271,8 +271,8 @@ namespace Halley {
 
 		// Cacheline 1
 		Vector<Entity*> children;
-		UUID instanceUUID;
-		UUID prefabUUID;
+		UUIDv4 instanceUUID;
+		UUIDv4 prefabUUID;
 		std::shared_ptr<const Prefab> prefab;
 
 		// Cacheline 2
@@ -847,13 +847,13 @@ namespace Halley {
 			entity->setEnableRules(std::move(enableRules));
 		}
 
-		const UUID& getInstanceUUID() const
+		const UUIDv4& getInstanceUUID() const
 		{
 			validate();
 			return entity->instanceUUID;
 		}
 
-		const UUID& getPrefabUUID() const
+		const UUIDv4& getPrefabUUID() const
 		{
 			validate();
 			return entity->prefabUUID;
@@ -1057,13 +1057,13 @@ namespace Halley {
 			return entity->reloaded;
 		}
 
-		void sortChildrenByInstanceUUIDs(const Vector<UUID>& uuids)
+		void sortChildrenByInstanceUUIDs(const Vector<UUIDv4>& uuids)
 		{
 			validate();
 			entity->sortChildrenByInstanceUUIDs(uuids);
 		}
 
-		void setPrefab(std::shared_ptr<const Prefab> prefab, UUID prefabUUID)
+		void setPrefab(std::shared_ptr<const Prefab> prefab, UUIDv4 prefabUUID)
 		{
 			validate();
 			HalleyAssertDev(!prefab || prefabUUID.isValid());
@@ -1251,12 +1251,12 @@ namespace Halley {
 			return entity->name ? *entity->name : String::emptyString();
 		}
 
-		const UUID& getInstanceUUID() const
+		const UUIDv4& getInstanceUUID() const
 		{
 			return entity->instanceUUID;
 		}
 
-		const UUID& getPrefabUUID() const
+		const UUIDv4& getPrefabUUID() const
 		{
 			return entity->prefabUUID;
 		}

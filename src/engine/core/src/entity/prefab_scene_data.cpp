@@ -32,17 +32,17 @@ std::optional<ISceneData::EntityNodeData> PrefabSceneData::tryGetWriteableEntity
 	return EntityNodeData(*data.entity, parentId, static_cast<int>(data.childIdx));
 }
 
-std::pair<Vector<UUID>, Vector<EntityData*>> PrefabSceneData::getWriteableEntityDatas(gsl::span<const UUID> ids)
+std::pair<Vector<UUIDv4>, Vector<EntityData*>> PrefabSceneData::getWriteableEntityDatas(gsl::span<const UUIDv4> ids)
 {
 	Vector<EntityData*> result;
 	result.reserve(ids.size());
 
-	Vector<UUID> sortedIds(ids.begin(), ids.end());
+	Vector<UUIDv4> sortedIds(ids.begin(), ids.end());
 	std::sort(sortedIds.begin(), sortedIds.end());
 
 	getWriteableEntityDatas(result, prefab.getEntityDatas(), sortedIds);
 
-	Vector<UUID> outputUUIDs;
+	Vector<UUIDv4> outputUUIDs;
 	outputUUIDs.resize(result.size());
 	for (size_t i = 0; i < result.size(); ++i) {
 		outputUUIDs[i] = result[i]->getInstanceUUID();
@@ -76,7 +76,7 @@ void PrefabSceneData::reloadEntities(gsl::span<const String> ids, gsl::span<cons
 		}
 
 		const auto mask = EntitySerialization::makeMask(EntitySerialization::Type::Prefab);
-		if (auto entity = world.findEntity(UUID(id))) {
+		if (auto entity = world.findEntity(UUIDv4(id))) {
 			if (data) {
 				// Update
 				factory->updateEntity(*entity, *data, mask, nullptr, nullptr, variant);
@@ -139,8 +139,8 @@ std::pair<String, size_t> PrefabSceneData::reparentEntity(const String& entityId
 		reloadEntity(newParentId.isEmpty() ? entityId : newParentId);
 	} else {
 		// Updates the transform to retain world position
-		const auto newParentEntity = newParentId.isEmpty() ? std::optional<EntityRef>() : world.findEntity(UUID(newParentId));
-		const auto entity = world.findEntity(UUID(entityId));
+		const auto newParentEntity = newParentId.isEmpty() ? std::optional<EntityRef>() : world.findEntity(UUIDv4(newParentId));
+		const auto entity = world.findEntity(UUIDv4(entityId));
 		makeTransformRelative(entity.value(), newParentEntity, *data.entity);
 		
 		// The order is very important here
@@ -181,7 +181,7 @@ bool PrefabSceneData::isSingleRoot()
 Vector<const EntityData*> PrefabSceneData::getEntityDataStack(const String& entityId)
 {
 	Vector<const EntityData*> stack;
-	const auto uuid = UUID(entityId);
+	const auto uuid = UUIDv4(entityId);
 
 	for (const auto& n: prefab.getEntityDatas()) {
 		stack.clear();
@@ -201,7 +201,7 @@ void PrefabSceneData::setVariant(String variant)
 
 EntityData& PrefabSceneData::findEntity(const String& id)
 {
-	auto* data = prefab.findEntityData(id.isEmpty() ? UUID() : UUID(id));
+	auto* data = prefab.findEntityData(id.isEmpty() ? UUIDv4() : UUIDv4(id));
 	if (!data) {
 		throw Exception("Couldn't find entity with id \"" + id + "\"", HalleyExceptions::Entity);
 	}
@@ -249,7 +249,7 @@ PrefabSceneData::EntityAndParent PrefabSceneData::findEntityAndParent(EntityData
 	return {};
 }
 
-void PrefabSceneData::getWriteableEntityDatas(Vector<EntityData*>& result, gsl::span<EntityData> datas, gsl::span<const UUID> sortedIds)
+void PrefabSceneData::getWriteableEntityDatas(Vector<EntityData*>& result, gsl::span<EntityData> datas, gsl::span<const UUIDv4> sortedIds)
 {
 	for (auto& d: datas) {
 		if (std::binary_search(sortedIds.begin(), sortedIds.end(), d.getInstanceUUID())) {

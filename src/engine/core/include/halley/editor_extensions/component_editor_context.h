@@ -38,12 +38,12 @@ namespace Halley {
 		struct EntityInfo {
 			String name;
 			Sprite icon;
-			UUID uuid;
+			UUIDv4 uuid;
 		};
 
 		virtual Vector<EntityInfo> getEntities() const { return {}; }
-		virtual EntityInfo getEntityInfo(const UUID& uuid) const { return {}; }
-		virtual void goToEntity(const UUID& uuid) {}
+		virtual EntityInfo getEntityInfo(const UUIDv4& uuid) const { return {}; }
+		virtual void goToEntity(const UUIDv4& uuid) {}
 	};
 
 	class IEntityEditor : public IEntityEditorCallbacks {

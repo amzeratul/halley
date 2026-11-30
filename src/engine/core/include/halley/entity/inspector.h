@@ -8,7 +8,7 @@ namespace Halley {
 
 	struct InspectorWorldInfo {
 		String name;
-		UUID uuid;
+		UUIDv4 uuid;
 
 		InspectorWorldInfo() = default;
 		InspectorWorldInfo(const ConfigNode& node);

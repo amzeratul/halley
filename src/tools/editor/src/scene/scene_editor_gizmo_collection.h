@@ -18,7 +18,7 @@ namespace Halley {
 		bool canBoxSelectEntities() override;
 		bool canSelectEntities() override;
 		void refreshEntity() override;
-		void onEntityModified(const UUID& uuid, const EntityData& oldData, const EntityData& newData);
+		void onEntityModified(const UUIDv4& uuid, const EntityData& oldData, const EntityData& newData);
 		std::shared_ptr<UIWidget> setTool(const String& tool, const String& componentName, const String& fieldName) override;
 		void deselect() override;
 

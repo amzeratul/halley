@@ -295,7 +295,7 @@ void UIEditor::addWidget(const String& widgetClass)
 		widget["class"] = widgetClass;
 		data["widget"] = std::move(widget);
 	}
-	data["uuid"] = UUID::generate().toString();
+	data["uuid"] = UUIDv4::generate().toString();
 
 	addWidgetsAt(curSelection, false, Vector<ConfigNode>{{ std::move(data) }});
 }
@@ -367,7 +367,7 @@ void UIEditor::loadGameFactory()
 void UIEditor::reassignUUIDs(ConfigNode& node) const
 {
 	if (node.getType() == ConfigNodeType::Map) {
-		node["uuid"] = UUID::generate().toString();
+		node["uuid"] = UUIDv4::generate().toString();
 		if (node.hasKey("children")) {
 			reassignUUIDs(node["children"]);
 		}

@@ -104,12 +104,12 @@ namespace Halley {
 
 	class EntityNetworkMessageEntityMsg final : public IEntityNetworkMessage {
 	public:
-        UUID entityUUID;
+        UUIDv4 entityUUID;
         int messageType = 0;
         Bytes messageData;
 
 		EntityNetworkMessageEntityMsg() = default;
-		EntityNetworkMessageEntityMsg(UUID entityUUID, int messageType, Bytes messageData) : entityUUID(entityUUID), messageType(messageType), messageData(std::move(messageData)) {}
+		EntityNetworkMessageEntityMsg(UUIDv4 entityUUID, int messageType, Bytes messageData) : entityUUID(entityUUID), messageType(messageType), messageData(std::move(messageData)) {}
 		
 		EntityNetworkHeaderType getType() const override { return EntityNetworkHeaderType::EntityMsg; }
         bool needsWorld() const override { return true; }

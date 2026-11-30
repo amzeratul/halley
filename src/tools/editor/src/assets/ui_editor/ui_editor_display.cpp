@@ -41,7 +41,7 @@ void UIEditorDisplay::setUIEditor(UIEditor* uiEditor)
 		factory.setConstructionCallback([=](const std::shared_ptr<IUIElement>& element, const String& uuid)
 		{
 			if (!uuid.isEmpty()) {
-				elements[UUID(uuid)] = element;
+				elements[UUIDv4(uuid)] = element;
 			}
 			if (const auto widget = std::dynamic_pointer_cast<UIWidget>(element)) {
 				maxAdjustment = std::max(maxAdjustment, widget->getChildLayerAdjustment());
@@ -182,7 +182,7 @@ void UIEditorDisplay::updateCurWidget()
 	sizerRects.clear();
 
 	if (!curSelection.isEmpty()) {
-		const auto iter = elements.find(UUID(curSelection));
+		const auto iter = elements.find(UUIDv4(curSelection));
 		if (iter != elements.end()) {
 			curElement = iter->second;
 		}
@@ -219,7 +219,7 @@ void UIEditorDisplay::pressMouse(Vector2f mousePos, int button, KeyMods keyMods)
 {
 	if (!canPropagateMouseToChildren()) {
 		if (button == 0) {
-			const auto uuid = lastWidgetUnderMouse ? getUUIDOfWidgetClicked(*lastWidgetUnderMouse) : UUID();
+			const auto uuid = lastWidgetUnderMouse ? getUUIDOfWidgetClicked(*lastWidgetUnderMouse) : UUIDv4();
 			if (editor) {
 				editor->selectWidget(uuid.isValid() ? uuid.toString() : "");
 			}
@@ -227,7 +227,7 @@ void UIEditorDisplay::pressMouse(Vector2f mousePos, int button, KeyMods keyMods)
 	}
 }
 
-UUID UIEditorDisplay::getUUIDOfWidgetClicked(const UIWidget& widget) const
+UUIDv4 UIEditorDisplay::getUUIDOfWidgetClicked(const UIWidget& widget) const
 {
 	if (&widget == this) {
 		return {};

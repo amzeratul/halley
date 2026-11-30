@@ -568,14 +568,14 @@ void SceneEditorWindow::onOpenAssetFinder(PaletteWindow& assetFinder)
 			selectEntity(initialSelection);
 			gameBridge->moveCamera(cameraStartPos);
 		}
-		gameBridge->setEntityHighlightedOnList(UUID(), true);
+		gameBridge->setEntityHighlightedOnList(UUIDv4(), true);
 	}, [=] (const String& toHighlight)
 	{
 		if (!flag) {
 			return;
 		}
 
-		gameBridge->setEntityHighlightedOnList(UUID(toHighlight), true);
+		gameBridge->setEntityHighlightedOnList(UUIDv4(toHighlight), true);
 		selectEntity(toHighlight);
 		panCameraToEntity(toHighlight);
 	});
@@ -593,7 +593,7 @@ void SceneEditorWindow::onOpenAssetFinder(PaletteWindow& assetFinder)
 			selectEntity(initialSelection);
 			gameBridge->moveCamera(cameraStartPos);
 		}
-		gameBridge->setEntityHighlightedOnList(UUID(), true);
+		gameBridge->setEntityHighlightedOnList(UUIDv4(), true);
 	}, [=] (const String& toHighlight)
 	{
 		if (!flag) {
@@ -601,7 +601,7 @@ void SceneEditorWindow::onOpenAssetFinder(PaletteWindow& assetFinder)
 		}
 
 		const auto id = String::split(std::string_view(toHighlight), ':').first;
-		gameBridge->setEntityHighlightedOnList(UUID(id), true);
+		gameBridge->setEntityHighlightedOnList(UUIDv4(id), true);
 		selectEntity(id);
 		panCameraToEntity(id);
 	});
@@ -636,7 +636,7 @@ Resources& SceneEditorWindow::getGameResources() const
 	return project.getGameResources();
 }
 
-Vector<const EntityData*> SceneEditorWindow::getEntityDataStack(const UUID& instanceUUID) const
+Vector<const EntityData*> SceneEditorWindow::getEntityDataStack(const UUIDv4& instanceUUID) const
 {
 	return sceneData->getEntityDataStack(instanceUUID.toString());
 }
@@ -921,7 +921,7 @@ void SceneEditorWindow::onEntitiesSelected(Vector<String> selectedEntities)
 			entityEditor->unloadEntity(!selectedEntities.empty());
 		}
 
-		Vector<UUID> uuids;
+		Vector<UUIDv4> uuids;
 		Vector<EntityData*> datas;
 		if (!selectedEntities.empty()) {
 			uuids.reserve(selectedEntities.size());
@@ -941,7 +941,7 @@ void SceneEditorWindow::onEntitiesSelected(Vector<String> selectedEntities)
 
 void SceneEditorWindow::panCameraToEntity(const String& id)
 {
-	gameBridge->showEntity(UUID(id));
+	gameBridge->showEntity(UUIDv4(id));
 }
 
 void SceneEditorWindow::saveScene()
@@ -1205,7 +1205,7 @@ const std::shared_ptr<EntityList>& SceneEditorWindow::getEntityList() const
 void SceneEditorWindow::addNewEntity(std::optional<String> reference, bool childOfReference)
 {
 	EntityData data;
-	data.setInstanceUUID(UUID::generate());
+	data.setInstanceUUID(UUIDv4::generate());
 	data.getComponents().emplace_back("Transform2D", ConfigNode::MapType());
 	addEntity(reference.value_or(currentEntityIds.empty() ? "" : currentEntityIds.front()), childOfReference, std::move(data));
 }
@@ -1243,7 +1243,7 @@ std::optional<EntityData> SceneEditorWindow::makeInstance(const String& prefabNa
 		}
 
 		EntityData data;
-		data.setInstanceUUID(UUID::generate());
+		data.setInstanceUUID(UUIDv4::generate());
 		data.setPrefab(prefabName);
 		data.setComponents(components);
 		return data;
@@ -1277,7 +1277,7 @@ std::pair<String, int> SceneEditorWindow::getParentInsertPos(const String& refer
 		} else {
 			const String& parentId = ref.getParentId();
 			const auto& parentRef = sceneData->getEntityNodeData(parentId);
-			const auto idx = parentRef.getData().getChildIndex(UUID(referenceEntity));
+			const auto idx = parentRef.getData().getChildIndex(UUIDv4(referenceEntity));
 			const int childIndex = idx ? static_cast<int>(idx.value() + 1) : -1;
 			return { parentId, childIndex };
 		}
@@ -1322,7 +1322,7 @@ void SceneEditorWindow::removeEntities(gsl::span<const String> targetIds)
 
 				// Mark it empty, will swipe later and delete those
 				// We don't want to delete them right now or it'll affect the index of other entities being deleted
-				iter->setInstanceUUID(UUID());
+				iter->setInstanceUUID(UUIDv4());
 				toClean.push_back(parentId.value());
 
 				break;
@@ -1559,7 +1559,7 @@ Vector<EntityData> SceneEditorWindow::deserializeEntities(const String& data) co
 
 void SceneEditorWindow::assignUUIDs(EntityData& node)
 {
-	node.setInstanceUUID(UUID::generate());
+	node.setInstanceUUID(UUIDv4::generate());
 	for (auto& child: node.getChildren()) {
 		assignUUIDs(child);
 	}

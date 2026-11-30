@@ -31,7 +31,7 @@ namespace Halley {
             uint32_t from = 0; // points to start of data in scratchpad
             uint32_t to = 0; // points to end of data in scratchpad
 
-            UUID uuid;
+            UUIDv4 uuid;
             uint16_t componentId = 0;
 
             Type type = Type::Unknown;
@@ -64,7 +64,7 @@ namespace Halley {
 
         void writeJournal(Serializer& serializer, const Bytes& buffer, bool log) const;
 
-        void enumerateEntityPages(const HashSet<UUID>& filter,
+        void enumerateEntityPages(const HashSet<UUIDv4>& filter,
                 const std::function<void (const Page& page, int pageIdx)>& onEntity) const;
 
         void enumerateEntities(const std::function<void (const Page& page, int pageIdx)>& onEntity) const;
@@ -72,7 +72,7 @@ namespace Halley {
         Page* getEntityIdentity(int pageIdx);
         Page* findNextComponent(int& pageIdx);
 
-        const Page& findEntityByUUID(const UUID& uuid, int& pageIdx) const;
+        const Page& findEntityByUUID(const UUIDv4& uuid, int& pageIdx) const;
 
         void invalidateHashes();
 
@@ -122,7 +122,7 @@ namespace Halley {
         public:
             explicit SerializationContext(const EntityRef& root, const std::shared_ptr<const Prefab>& prefab = {});
 
-            EntityId getEntityIdFromUUID(const UUID &uuid) const override
+            EntityId getEntityIdFromUUID(const UUIDv4 &uuid) const override
             {
                 if (const auto e = entity.getWorld().findEntity(uuid)) {
                     return e->getEntityId();
@@ -130,7 +130,7 @@ namespace Halley {
                 return {};
             }
 
-            UUID getUUIDFromEntityId(EntityId id) const override
+            UUIDv4 getUUIDFromEntityId(EntityId id) const override
             {
                 if (const auto e = entity.getWorld().tryGetEntity(id); e.isValid()) {
                     return e.getInstanceUUID();
@@ -177,7 +177,7 @@ namespace Halley {
             EntityRef& entity, const std::optional<EntityRef>& parent, InboundResult* result);
 
         static void fetchNextPage(Deserializer& deserializer, EntityNetworkChanges::Type& type, uint32_t& size);
-        static std::optional<std::pair<EntityRef, EntityRef>> findChildEntity(const EntityRef& entity, const UUID& instanceUUID);
+        static std::optional<std::pair<EntityRef, EntityRef>> findChildEntity(const EntityRef& entity, const UUIDv4& instanceUUID);
 
         const EntityNetworkSession* session = nullptr;
         uint8_t myPeerId = 0xff;
@@ -189,9 +189,9 @@ namespace Halley {
 
         Bytes scratchpad;
 
-        HashSet<UUID> childrenAdded;
-        HashSet<UUID> childrenChanged;
-        HashSet<UUID> childrenRemoved;
+        HashSet<UUIDv4> childrenAdded;
+        HashSet<UUIDv4> childrenChanged;
+        HashSet<UUIDv4> childrenRemoved;
     };
 
 }

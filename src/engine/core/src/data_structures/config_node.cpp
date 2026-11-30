@@ -756,10 +756,10 @@ void ConfigNode::serialize(Serializer& s) const
 					if (auto entity = s.getOptions().world->tryGetRawEntity(entityId)) {
 						s << entity->getInstanceUUID();
 					} else {
-						s << UUID();
+						s << UUIDv4();
 					}
 				} else {
-					s << UUID();
+					s << UUIDv4();
 				}
 			} else {
 				s << asEntityId().value;
@@ -837,7 +837,7 @@ void ConfigNode::deserialize(Deserializer& s)
 			break;
 		case ConfigNodeType::EntityId:
 			if (s.getOptions().world != nullptr) {
-				UUID uuid;
+				UUIDv4 uuid;
 				s >> uuid;
 				if (auto entity = s.getOptions().world->findEntity(uuid)) {
 					*this = entity->getEntityId();

@@ -551,7 +551,7 @@ void ScriptEnvironment::processControlEvents(Time time, Vector<ScriptStateThread
 	}
 }
 
-EntityId ScriptEnvironment::getEntityIdFromUUID(const UUID& uuid) const
+EntityId ScriptEnvironment::getEntityIdFromUUID(const UUIDv4& uuid) const
 {
 	auto e = world.findEntity(uuid);
 	if (e) {
@@ -560,13 +560,13 @@ EntityId ScriptEnvironment::getEntityIdFromUUID(const UUID& uuid) const
 	return EntityId();
 }
 
-UUID ScriptEnvironment::getUUIDFromEntityId(EntityId id) const
+UUIDv4 ScriptEnvironment::getUUIDFromEntityId(EntityId id) const
 {
 	auto e = world.tryGetEntity(id);
 	if (e.isValid()) {
 		return e.getInstanceUUID();
 	}
-	return UUID();
+	return UUIDv4();
 }
 
 World* ScriptEnvironment::getEntityFactoryContextWorld() const

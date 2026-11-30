@@ -36,7 +36,7 @@ namespace Halley {
 		void select(const String& id, UIList::SelectionMode mode = UIList::SelectionMode::Normal);
 		void select(gsl::span<const String> ids, UIList::SelectionMode mode = UIList::SelectionMode::Normal);
 
-		UUID getEntityUnderCursor() const;
+		UUIDv4 getEntityUnderCursor() const;
 		String getCurrentSelection() const;
 		Vector<String> getCurrentSelections() const;
 
@@ -59,7 +59,7 @@ namespace Halley {
 		std::shared_ptr<UITreeList> list;
 		std::shared_ptr<ISceneData> sceneData;
 		std::shared_ptr<EntityValidatorListUI> validatorList;
-		std::map<UUID, IEntityValidator::Severity> invalidEntities;
+		std::map<UUIDv4, IEntityValidator::Severity> invalidEntities;
 		IEntityValidator::Severity validationSeverity;
 		bool needsToNotifyValidatorList = false;
 		bool needsToValidateAllEntities = true;
@@ -74,7 +74,7 @@ namespace Halley {
 		void onContextMenuAction(const String& actionId, gsl::span<const String> entityIds);
 
 		bool markAllValid();
-		bool markValid(const UUID& uuid, IEntityValidator::Severity severity);
+		bool markValid(const UUIDv4& uuid, IEntityValidator::Severity severity);
 		void notifyValidatorList();
 		void doValidateAllEntities();
 		void validateEntityTree(const EntityTree& entityTree, Vector<const EntityData*>& entityDataStack);

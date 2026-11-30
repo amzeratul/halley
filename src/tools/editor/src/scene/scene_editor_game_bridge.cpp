@@ -153,21 +153,21 @@ std::shared_ptr<UIWidget> SceneEditorGameBridge::makeCustomUI() const
 	return result;
 }
 
-void SceneEditorGameBridge::setSelectedEntities(Vector<UUID> uuids, Vector<EntityData*> datas)
+void SceneEditorGameBridge::setSelectedEntities(Vector<UUIDv4> uuids, Vector<EntityData*> datas)
 {
 	if (interfaceReady) {
 		interface->setSelectedEntities(std::move(uuids), std::move(datas));
 	}
 }
 
-void SceneEditorGameBridge::setEntityHighlightedOnList(const UUID& uuid, bool forceShow)
+void SceneEditorGameBridge::setEntityHighlightedOnList(const UUIDv4& uuid, bool forceShow)
 {
 	if (interfaceReady) {
 		interface->setEntityHighlightedOnList(uuid, forceShow);
 	}
 }
 
-void SceneEditorGameBridge::showEntity(const UUID& uuid)
+void SceneEditorGameBridge::showEntity(const UUIDv4& uuid)
 {
 	if (interfaceReady) {
 		interface->showEntity(uuid);

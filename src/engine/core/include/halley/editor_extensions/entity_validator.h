@@ -22,7 +22,7 @@ namespace Halley {
 
         World& getWorld();
 
-		Vector<const EntityData*> getEntityDataStack(const UUID& uuid) const;
+		Vector<const EntityData*> getEntityDataStack(const UUIDv4& uuid) const;
 
     private:
         World& world;

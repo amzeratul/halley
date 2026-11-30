@@ -2,7 +2,7 @@
 
 using namespace Halley;
 
-EntityDataAppliedDelta::EntityDataAppliedDelta(const EntityData& base, const EntityDataDelta* delta, const UUID& rootUUID, bool isRoot)
+EntityDataAppliedDelta::EntityDataAppliedDelta(const EntityData& base, const EntityDataDelta* delta, const UUIDv4& rootUUID, bool isRoot)
 	: base(&base)
 	, delta(delta)
 	, rootUUID(rootUUID)
@@ -13,7 +13,7 @@ EntityDataAppliedDelta::EntityDataAppliedDelta(const EntityData& base, const Ent
 	} else if (delta && delta->getInstanceUUID()) {
 		instanceUUID = *delta->getInstanceUUID();
 	} else {
-		instanceUUID = UUID::xorUUIDs(rootUUID, base.getPrefabUUID());
+		instanceUUID = UUIDv4::xorUUIDs(rootUUID, base.getPrefabUUID());
 	}
 
 	if (delta) {
@@ -111,12 +111,12 @@ bool EntityDataAppliedDelta::getFlag(Flag flag) const
 	return (getFlags() & static_cast<uint8_t>(flag)) != 0;
 }
 
-const UUID& EntityDataAppliedDelta::getInstanceUUID() const
+const UUIDv4& EntityDataAppliedDelta::getInstanceUUID() const
 {
 	return instanceUUID;
 }
 
-const UUID& EntityDataAppliedDelta::getPrefabUUID() const
+const UUIDv4& EntityDataAppliedDelta::getPrefabUUID() const
 {
 	if (!base) [[unlikely]] {
 		throw Exception("Unsupported operation on EntityDataAppliedDelta", HalleyExceptions::Entity);
@@ -130,7 +130,7 @@ const UUID& EntityDataAppliedDelta::getPrefabUUID() const
 	return base->getPrefabUUID();
 }
 
-const UUID& EntityDataAppliedDelta::getParentUUID() const
+const UUIDv4& EntityDataAppliedDelta::getParentUUID() const
 {
 	if (!base) [[unlikely]] {
 		throw Exception("Unsupported operation on EntityDataAppliedDelta", HalleyExceptions::Entity);
@@ -163,7 +163,7 @@ const IEntityConcreteData* EntityDataAppliedDelta::getChild(size_t idx, EntityDa
 
 	if (delta) {
 		const auto& prefabUUID = orig.getPrefabUUID();
-		const auto instancedUUID = UUID::xorUUIDs(rootUUID, prefabUUID);
+		const auto instancedUUID = UUIDv4::xorUUIDs(rootUUID, prefabUUID);
 
 		const auto& removed = delta->getChildrenRemoved();
 		if (removed.contains(prefabUUID) || removed.contains(instancedUUID)) {
@@ -225,7 +225,7 @@ std::tuple<std::string_view, const ConfigNode*, const ConfigNode*> EntityDataApp
 	}
 }
 
-bool EntityDataAppliedDelta::hasChildWithUUID(const UUID& uuid) const
+bool EntityDataAppliedDelta::hasChildWithUUID(const UUIDv4& uuid) const
 {
 	/*
 	if (base && delta) {

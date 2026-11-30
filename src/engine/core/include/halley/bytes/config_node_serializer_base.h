@@ -7,7 +7,7 @@
 
 namespace Halley {
 	class IEntityFactoryContext;
-	class UUID;
+	class UUIDv4;
 	class EntityFactoryContext;
     class Resources;
 	class ConfigNode;
@@ -70,7 +70,7 @@ namespace Halley {
 	public:
 		virtual ~IDataInterpolatorSetRetriever() = default;
 		virtual IDataInterpolator* tryGetInterpolator(const EntitySerializationContext& context, std::string_view componentName, std::string_view fieldName) const = 0;
-		virtual ConfigNode createComponentDelta(const UUID& instanceUUID, const String& componentName, const ConfigNode& from, const ConfigNode& to) const = 0;
+		virtual ConfigNode createComponentDelta(const UUIDv4& instanceUUID, const String& componentName, const ConfigNode& from, const ConfigNode& to) const = 0;
 	};
 	
 	class EntitySerializationContext {

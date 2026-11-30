@@ -81,8 +81,8 @@ namespace Halley {
 	};
 
 	struct EntityNetworkInstanceInfo {
-		UUID instanceUUID;
-		UUID parentUUID;
+		UUIDv4 instanceUUID;
+		UUIDv4 parentUUID;
 		Serializer& serialize(Serializer& s) const;
 		Deserializer& deserialize(Deserializer& s);
 	};

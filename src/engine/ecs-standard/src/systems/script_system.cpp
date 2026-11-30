@@ -769,18 +769,18 @@ private:
 		}
 	}
 	
-	EntityId getEntityIdFromUUID(const UUID& uuid) const override
+	EntityId getEntityIdFromUUID(const UUIDv4& uuid) const override
 	{
 		return getWorld().findEntity(uuid).value_or(EntityRef()).getEntityId();
 	}
 
-	UUID getUUIDFromEntityId(EntityId id) const override
+	UUIDv4 getUUIDFromEntityId(EntityId id) const override
 	{
 		auto e = getWorld().tryGetEntity(id);
 		if (e.isValid()) {
 			return e.getInstanceUUID();
 		} else {
-			return UUID();
+			return UUIDv4();
 		}
 	}
 

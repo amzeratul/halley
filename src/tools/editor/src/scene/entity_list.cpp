@@ -219,7 +219,7 @@ void EntityList::onEntitiesRemoved(gsl::span<const String> ids, const String& ne
 {
 	for (const auto& id: ids) {
 		list->removeItem(id);
-		markValid(UUID(id), IEntityValidator::Severity::None);
+		markValid(UUIDv4(id), IEntityValidator::Severity::None);
 	}
 	list->sortItems();
 	layout();
@@ -246,13 +246,13 @@ void EntityList::select(gsl::span<const String> ids, UIList::SelectionMode mode)
 	}
 }
 
-UUID EntityList::getEntityUnderCursor() const
+UUIDv4 EntityList::getEntityUnderCursor() const
 {
 	const auto item = list->getItemUnderCursor();
 	if (item) {
-		return UUID(item->getId());
+		return UUIDv4(item->getId());
 	} else {
-		return UUID();
+		return UUIDv4();
 	}
 }
 
@@ -374,7 +374,7 @@ bool EntityList::markAllValid()
 	return false;
 }
 
-bool EntityList::markValid(const UUID& uuid, IEntityValidator::Severity severity)
+bool EntityList::markValid(const UUIDv4& uuid, IEntityValidator::Severity severity)
 {
 	bool modified = false;
 	if (severity == IEntityValidator::Severity::None) {
@@ -407,7 +407,7 @@ void EntityList::notifyValidatorList()
 	const auto n = list->getCount();
 	for (size_t i = 0; i < n; ++i) {
 		const auto& id = list->getItem(static_cast<int>(i))->getId();
-		const auto iter = invalidEntities.find(UUID(id));
+		const auto iter = invalidEntities.find(UUIDv4(id));
 		if (iter != invalidEntities.end()) {
 			result.emplace_back(static_cast<int>(i), iter->second);
 			validationSeverity = std::max(validationSeverity, iter->second);

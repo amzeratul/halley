@@ -76,9 +76,9 @@ bool ProjectComments::isLoaded() const
 	return loaded;
 }
 
-Vector<std::pair<UUID, const ProjectComment*>> ProjectComments::getComments(const String& scene) const
+Vector<std::pair<UUIDv4, const ProjectComment*>> ProjectComments::getComments(const String& scene) const
 {
-	Vector<std::pair<UUID, const ProjectComment*>> result;
+	Vector<std::pair<UUIDv4, const ProjectComment*>> result;
 	for (auto& [k, v]: comments) {
 		if (v.scene == scene) {
 			result.emplace_back(k, &v);
@@ -87,19 +87,19 @@ Vector<std::pair<UUID, const ProjectComment*>> ProjectComments::getComments(cons
 	return result;
 }
 
-const ProjectComment& ProjectComments::getComment(const UUID& id) const
+const ProjectComment& ProjectComments::getComment(const UUIDv4& id) const
 {
 	return comments.at(id);
 }
 
-UUID ProjectComments::addComment(ProjectComment comment)
+UUIDv4 ProjectComments::addComment(ProjectComment comment)
 {
-	auto id = UUID::generate();
+	auto id = UUIDv4::generate();
 	setComment(id, std::move(comment));
 	return id;
 }
 
-void ProjectComments::deleteComment(const UUID& id)
+void ProjectComments::deleteComment(const UUIDv4& id)
 {
 	toSave.erase(id);
 	comments.erase(id);
@@ -107,14 +107,14 @@ void ProjectComments::deleteComment(const UUID& id)
 	deleteFile(id);
 }
 
-void ProjectComments::setComment(const UUID& id, ProjectComment comment)
+void ProjectComments::setComment(const UUIDv4& id, ProjectComment comment)
 {
 	savePending();
 	saveFile(id, comment);
 	comments[id] = std::move(comment);
 }
 
-void ProjectComments::updateComment(const UUID& id, std::function<void(ProjectComment&)> f, bool immediate)
+void ProjectComments::updateComment(const UUIDv4& id, std::function<void(ProjectComment&)> f, bool immediate)
 {
 	auto& comment = comments[id];
 	f(comment);
@@ -181,7 +181,7 @@ void ProjectComments::loadAll()
 {
 	savePending();
 
-	HashSet<UUID> present;
+	HashSet<UUIDv4> present;
 
 	bool modified = false;
 	for (const auto& file: FileSystem::enumerateDirectory(commentsRoot)) {
@@ -193,7 +193,7 @@ void ProjectComments::loadAll()
 		}
 	}
 
-	const auto nRemoved = std_ex::erase_if_key(comments, [&](const UUID& key)
+	const auto nRemoved = std_ex::erase_if_key(comments, [&](const UUIDv4& key)
 	{
 		return !present.contains(key);
 	});
@@ -213,7 +213,7 @@ void ProjectComments::savePending()
 	toSave.clear();
 }
 
-void ProjectComments::saveFile(const UUID& id, const ProjectComment& comment)
+void ProjectComments::saveFile(const UUIDv4& id, const ProjectComment& comment)
 {
 	const auto path = getPath(id);
 	FileSystem::createParentDir(path);
@@ -227,7 +227,7 @@ void ProjectComments::saveFile(const UUID& id, const ProjectComment& comment)
 	monitorTime = -2; // At least 2 seconds before attempting to read dir
 }
 
-bool ProjectComments::loadFile(const UUID& uuid, const Path& path)
+bool ProjectComments::loadFile(const UUIDv4& uuid, const Path& path)
 {
 	if (uuid.isValid()) {
 		const auto bytes = Path::readFile(path);
@@ -256,22 +256,22 @@ bool ProjectComments::loadFile(const UUID& uuid, const Path& path)
 	return false;
 }
 
-void ProjectComments::deleteFile(const UUID& id)
+void ProjectComments::deleteFile(const UUIDv4& id)
 {
 	Path::removeFile(getPath(id));
 	lastSeenHash.erase(id);
 }
 
-Path ProjectComments::getPath(const UUID& id) const
+Path ProjectComments::getPath(const UUIDv4& id) const
 {
 	return commentsRoot / ("comment_" + id.toString() + ".yaml");
 }
 
-UUID ProjectComments::getUUID(const Path& path) const
+UUIDv4 ProjectComments::getUUID(const Path& path) const
 {
 	const auto filename = path.replaceExtension("").getFilename();
 	if (filename.startsWith("comment_") && filename.length() == 44) {
-		return UUID(filename.substr(8));
+		return UUIDv4(filename.substr(8));
 	}
-	return UUID();
+	return UUIDv4();
 }

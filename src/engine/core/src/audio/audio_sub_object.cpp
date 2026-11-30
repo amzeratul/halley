@@ -28,7 +28,7 @@ bool AudioSubObject::setId(String newId)
 {
 	id = std::move(newId);
 	if (id.isEmpty()) {
-		id = UUID::generate().toString();
+		id = UUIDv4::generate().toString();
 		return false;
 	} else {
 		return true;

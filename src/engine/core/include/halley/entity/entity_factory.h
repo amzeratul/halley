@@ -80,10 +80,10 @@ namespace Halley {
 
 		void updateEntity(EntityRef& entity, const IEntityData& data, int serializationMask, EntityScene* scene = nullptr, IDataInterpolatorSetRetriever* interpolators = nullptr, String fallbackVariant = "");
 
-		EntityRef tryGetMatchingEntity(const EntityDataDelta& delta, const std::optional<UUID>& uuid);
-		std::pair<EntityRef, std::optional<UUID>> loadEntityDelta(const EntityDataDelta& delta, const std::optional<UUID>& uuidSrc, int mask, const DebugInfo& debugInfo = {}); // Returns entity and parent UUID
-		std::tuple<std::optional<EntityData>, std::shared_ptr<const Prefab>, UUID> prefabDeltaToEntityData(const EntityDataDelta& delta, UUID entityUUID, const DebugInfo& debugInfo = {}) const;
-		static std::tuple<std::optional<EntityData>, std::shared_ptr<const Prefab>, UUID> prefabDeltaToEntityData(const EntityDataDelta& delta, UUID entityUUID, Resources& resources, const DebugInfo& debugInfo = {});
+		EntityRef tryGetMatchingEntity(const EntityDataDelta& delta, const std::optional<UUIDv4>& uuid);
+		std::pair<EntityRef, std::optional<UUIDv4>> loadEntityDelta(const EntityDataDelta& delta, const std::optional<UUIDv4>& uuidSrc, int mask, const DebugInfo& debugInfo = {}); // Returns entity and parent UUID
+		std::tuple<std::optional<EntityData>, std::shared_ptr<const Prefab>, UUIDv4> prefabDeltaToEntityData(const EntityDataDelta& delta, UUIDv4 entityUUID, const DebugInfo& debugInfo = {}) const;
+		static std::tuple<std::optional<EntityData>, std::shared_ptr<const Prefab>, UUIDv4> prefabDeltaToEntityData(const EntityDataDelta& delta, UUIDv4 entityUUID, Resources& resources, const DebugInfo& debugInfo = {});
 
 		EntityData serializeEntity(EntityRef entity, const SerializationOptions& options, bool canStoreParent = true);
 		EntityDataDelta serializeEntityAsDelta(EntityRef entity, const SerializationOptions& options, const EntityDataDelta::Options& deltaOptions, bool canStoreParent = true, IEntityFactorySerializationDebugListener* debugListener = nullptr);
@@ -118,8 +118,8 @@ namespace Halley {
 
 		void doHashEntity(Hash::Hasher& hasher, EntityRef entity, const SerializationOptions& options, const EntityFactoryContext& serializeContext, const EntityDataDelta::Options& deltaOptions);
 
-		EntityRef tryGetEntity(const UUID& instanceUUID, EntityFactoryContext& context, bool allowWorldLookup);
-		EntityRef getEntity(const UUID& instanceUUID, EntityFactoryContext& context, bool allowWorldLookup);
+		EntityRef tryGetEntity(const UUIDv4& instanceUUID, EntityFactoryContext& context, bool allowWorldLookup);
+		EntityRef getEntity(const UUIDv4& instanceUUID, EntityFactoryContext& context, bool allowWorldLookup);
 		void destroyEntity(EntityRef entity);
 
 		std::shared_ptr<EntityFactoryContext> makeContext(const IEntityData& data, std::optional<EntityRef> existing, EntityScene* scene, bool updateContext, int serializationMask, EntityFactoryContext* parent = nullptr, IDataInterpolatorSetRetriever* interpolators = nullptr, String fallbackVariant = "");
@@ -136,8 +136,8 @@ namespace Halley {
 	public:
 		virtual ~IEntityFactoryContext() = default;
 
-		virtual EntityId getEntityIdFromUUID(const UUID& uuid) const = 0;
-		virtual UUID getUUIDFromEntityId(EntityId id) const = 0;
+		virtual EntityId getEntityIdFromUUID(const UUIDv4& uuid) const = 0;
+		virtual UUIDv4 getUUIDFromEntityId(EntityId id) const = 0;
 		virtual EntityId getCurrentEntityId() const { return EntityId(); }
 		virtual bool isHeadless() const { return false; }
 		virtual bool canPreloadAssets() const { return true; }
@@ -179,14 +179,14 @@ namespace Halley {
 		const String& getPrefabAssetId() const { return prefab ? prefab->getAssetId() : String::emptyString(); }
 		const EntitySerializationContext& getEntitySerializationContext() const { return entitySerializationContext; }
 
-		EntityId getEntityIdFromUUID(const UUID& uuid) const override;
-		UUID getUUIDFromEntityId(EntityId id) const override;
+		EntityId getEntityIdFromUUID(const UUIDv4& uuid) const override;
+		UUIDv4 getUUIDFromEntityId(EntityId id) const override;
 		World* getEntityFactoryContextWorld() const override;
 
 		void addEntity(EntityRef entity);
 		void setEntities(Vector<EntityRef> entities);
 		void notifyEntity(const EntityRef& entity) const;
-		EntityRef getEntity(const UUID& uuid, bool allowPrefabUUID, bool allowWorldLookup) const;
+		EntityRef getEntity(const UUIDv4& uuid, bool allowPrefabUUID, bool allowWorldLookup) const;
 
 		bool needsNewContextFor(const IEntityConcreteData& value) const;
 		bool isUpdateContext() const;
@@ -204,7 +204,7 @@ namespace Halley {
 		void setCurrentEntity(EntityId entity);
 		EntityId getCurrentEntityId() const override;
 
-		UUID getRootUUID() const;
+		UUIDv4 getRootUUID() const;
 
 		bool isHeadless() const override;
 		bool canPreloadAssets() const override;
@@ -216,7 +216,7 @@ namespace Halley {
 		// To fix that I buffer the deletion in the context and delete the children at the end of the delta operation.
 		// Is probably not the real solution but fixes it for now..
 		void addToDelete(EntityRef entityRef);
-		void removeDelete(UUID uuid);
+		void removeDelete(UUIDv4 uuid);
 		const Vector<EntityRef>& getToDeleteEntities() const;
 
 	private:

@@ -138,7 +138,7 @@ namespace Halley {
 		void onOpenAssetFinder(PaletteWindow& assetFinder);
 
 		Resources& getGameResources() const override;
-		Vector<const EntityData*> getEntityDataStack(const UUID& instanceUUID) const override;
+		Vector<const EntityData*> getEntityDataStack(const UUIDv4& instanceUUID) const override;
 
 		void drillDownEditor(std::shared_ptr<IDrillDownAssetWindow> editor);
 

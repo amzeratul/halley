@@ -871,7 +871,7 @@ namespace {
 			String name = isChildOfCurrentlySelected ? "(X) " : "";
 			name = name + longName + info.name;
 			longName = longName + info.name + "/";
-			dst.push_back(IEntityEditorCallbacks::EntityInfo{ std::move(name), std::move(info.icon), UUID(tree.entityId) });
+			dst.push_back(IEntityEditorCallbacks::EntityInfo{ std::move(name), std::move(info.icon), UUIDv4(tree.entityId) });
 		}
 		for (auto& c: tree.children) {
 			collectEntities(entityList, c, currentEntityId, isChildOfCurrentlySelected, longName, dst);
@@ -891,7 +891,7 @@ Vector<IEntityEditorCallbacks::EntityInfo> EntityEditor::getEntities() const
 	return result;
 }
 
-IEntityEditorCallbacks::EntityInfo EntityEditor::getEntityInfo(const UUID& uuid) const
+IEntityEditorCallbacks::EntityInfo EntityEditor::getEntityInfo(const UUIDv4& uuid) const
 {
 	const auto data = sceneEditor->getSceneData()->tryGetEntityNodeData(uuid.toString());
 	if (!data) {
@@ -901,7 +901,7 @@ IEntityEditorCallbacks::EntityInfo EntityEditor::getEntityInfo(const UUID& uuid)
 	return { info.name, info.icon, uuid };
 }
 
-void EntityEditor::goToEntity(const UUID& uuid)
+void EntityEditor::goToEntity(const UUIDv4& uuid)
 {
 	sceneEditor->selectEntity(uuid.toString());
 }

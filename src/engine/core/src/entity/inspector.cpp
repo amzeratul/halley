@@ -154,7 +154,7 @@ ConfigNode InspectorClient::getInspectorData(const ConfigNode& params, gsl::span
 	result["worlds"] = std::move(worldNodes);
 
 	if (params.hasKey("world")) {
-		const auto targetUUID = UUID::tryParse(params["world"].asString({})).value_or(UUID());
+		const auto targetUUID = UUIDv4::tryParse(params["world"].asString({})).value_or(UUIDv4());
 		for (auto* world: worlds) {
 			if (world->getUUID() == targetUUID) {
 				result["world"] = InspectorWorldData(*world).toConfigNode();

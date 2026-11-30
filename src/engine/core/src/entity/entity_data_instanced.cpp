@@ -6,7 +6,7 @@ EntityDataInstanced::EntityDataInstanced(const EntityData& prefabData, const IEn
 {
 }
 
-EntityDataInstanced::EntityDataInstanced(const EntityData& prefabData, const IEntityConcreteData& instanceData, bool allowAddComponensNotInPrefab, const UUID& rootInstanceUUID)
+EntityDataInstanced::EntityDataInstanced(const EntityData& prefabData, const IEntityConcreteData& instanceData, bool allowAddComponensNotInPrefab, const UUIDv4& rootInstanceUUID)
 	: prefabData(&prefabData)
 {
 	instanceUUID = instanceData.getInstanceUUID();
@@ -16,7 +16,7 @@ EntityDataInstanced::EntityDataInstanced(const EntityData& prefabData, const IEn
 
 	const auto* instanceEntityData = allowAddComponensNotInPrefab && instanceData.getType() == Type::Data ? static_cast<const EntityData*>(&instanceData) : nullptr;
 
-	auto findChild = [](const Vector<EntityData>& list, const UUID& prefabUUID) -> const EntityData* {
+	auto findChild = [](const Vector<EntityData>& list, const UUIDv4& prefabUUID) -> const EntityData* {
 		for (const auto& c: list) {
 			if (c.getPrefabUUID().isValid() && c.getPrefabUUID() == prefabUUID) {
 				return &c;
@@ -58,10 +58,10 @@ EntityDataInstanced::EntityDataInstanced(const EntityData& prefabData, const IEn
 	}
 }
 
-EntityDataInstanced::EntityDataInstanced(const EntityData& prefabData, const UUID& rootInstanceUUID)
+EntityDataInstanced::EntityDataInstanced(const EntityData& prefabData, const UUIDv4& rootInstanceUUID)
 	: prefabData(&prefabData)
 {
-	instanceUUID = UUID::xorUUIDs(prefabData.getPrefabUUID(), rootInstanceUUID);
+	instanceUUID = UUIDv4::xorUUIDs(prefabData.getPrefabUUID(), rootInstanceUUID);
 
 	children.reserve(prefabData.getNumChildren());
 	for (const auto& child: prefabData.getChildren()) {
@@ -107,17 +107,17 @@ bool EntityDataInstanced::getFlag(Flag flag) const
 	return prefabData->getFlag(flag);
 }
 
-const UUID& EntityDataInstanced::getInstanceUUID() const
+const UUIDv4& EntityDataInstanced::getInstanceUUID() const
 {
 	return instanceUUID;
 }
 
-const UUID& EntityDataInstanced::getPrefabUUID() const
+const UUIDv4& EntityDataInstanced::getPrefabUUID() const
 {
 	return prefabData->getPrefabUUID();
 }
 
-const UUID& EntityDataInstanced::getParentUUID() const
+const UUIDv4& EntityDataInstanced::getParentUUID() const
 {
 	throw Exception("Unimplemented", HalleyExceptions::Entity);
 }

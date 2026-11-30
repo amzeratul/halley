@@ -48,7 +48,7 @@ bool EntityChangeOperation::operator!=(const EntityChangeOperation& other) const
 	return !(*this == other);
 }
 
-bool IEntityConcreteData::hasChildWithUUID(const UUID& uuid) const
+bool IEntityConcreteData::hasChildWithUUID(const UUIDv4& uuid) const
 {
 	const auto n = getNumChildren();
 	for (size_t i = 0; i < n; ++i) {
@@ -63,7 +63,7 @@ bool IEntityConcreteData::hasChildWithUUID(const UUID& uuid) const
 EntityData::EntityData()
 {}
 
-EntityData::EntityData(UUID instanceUUID)
+EntityData::EntityData(UUIDv4 instanceUUID)
 	: instanceUUID(instanceUUID)
 {
 }
@@ -80,7 +80,7 @@ EntityData::EntityData(const ConfigNode& data, bool isPrefab)
 	if (isPrefab) {
 		parseUUID(prefabUUID, data["uuid"]);
 		if (!prefabUUID.isValid()) {
-			prefabUUID = UUID::generate();
+			prefabUUID = UUIDv4::generate();
 		}
 		instanceUUID = prefabUUID;
 	} else {
@@ -88,7 +88,7 @@ EntityData::EntityData(const ConfigNode& data, bool isPrefab)
 		parseUUID(prefabUUID, data["prefabUUID"]);
 
 		if (!instanceUUID.isValid()) {
-			instanceUUID = UUID::generate();
+			instanceUUID = UUIDv4::generate();
 		}
 	}
 	parseUUID(parentUUID, data["parent"]);
@@ -265,7 +265,7 @@ const ConfigNode* EntityData::tryGetComponent(const String& componentName) const
 	return nullptr;
 }
 
-bool EntityData::fillEntityDataStack(Vector<const EntityData*>& stack, const UUID& entityId) const
+bool EntityData::fillEntityDataStack(Vector<const EntityData*>& stack, const UUIDv4& entityId) const
 {
 	if (getInstanceUUID() == entityId) {
 		return true;
@@ -281,7 +281,7 @@ bool EntityData::fillEntityDataStack(Vector<const EntityData*>& stack, const UUI
 	return false;
 }
 
-const EntityData* EntityData::tryGetPrefabUUID(const UUID& uuid) const
+const EntityData* EntityData::tryGetPrefabUUID(const UUIDv4& uuid) const
 {
 	if (!uuid.isValid()) {
 		return nullptr;
@@ -301,7 +301,7 @@ const EntityData* EntityData::tryGetPrefabUUID(const UUID& uuid) const
 	return nullptr;
 }
 
-const EntityData* EntityData::tryGetInstanceUUID(const UUID& uuid) const
+const EntityData* EntityData::tryGetInstanceUUID(const UUIDv4& uuid) const
 {
 	HalleyAssertDev(uuid.isValid());
 	
@@ -319,7 +319,7 @@ const EntityData* EntityData::tryGetInstanceUUID(const UUID& uuid) const
 	return nullptr;
 }
 
-EntityData* EntityData::tryGetInstanceUUID(const UUID& uuid)
+EntityData* EntityData::tryGetInstanceUUID(const UUIDv4& uuid)
 {
 	HalleyAssertDev(uuid.isValid());
 	
@@ -387,23 +387,23 @@ bool EntityData::setFlag(Flag f, bool value)
 
 void EntityData::randomiseInstanceUUIDs()
 {
-	instanceUUID = UUID::generate();
+	instanceUUID = UUIDv4::generate();
 	for (auto& c: children) {
 		c.randomiseInstanceUUIDs();
 	}
 }
 
-void EntityData::setInstanceUUID(UUID instanceUUID)
+void EntityData::setInstanceUUID(UUIDv4 instanceUUID)
 {
 	this->instanceUUID = std::move(instanceUUID);
 }
 
-void EntityData::setPrefabUUID(UUID prefabUUID)
+void EntityData::setPrefabUUID(UUIDv4 prefabUUID)
 {
 	this->prefabUUID = std::move(prefabUUID);
 }
 
-void EntityData::setParentUUID(UUID parentUUID)
+void EntityData::setParentUUID(UUIDv4 parentUUID)
 {
 	this->parentUUID = std::move(parentUUID);
 }
@@ -434,12 +434,12 @@ void EntityData::addComponent(String key, ConfigNode data)
 	components.emplace_back(std::move(key), std::move(data));
 }
 
-void EntityData::parseUUID(UUID& dst, const ConfigNode& node)
+void EntityData::parseUUID(UUIDv4& dst, const ConfigNode& node)
 {
 	if (node.getType() == ConfigNodeType::Bytes) {
-		dst = UUID(node.asBytes());
+		dst = UUIDv4(node.asBytes());
 	} else if (node.getType() == ConfigNodeType::String) {
-		dst = UUID(node.asString());
+		dst = UUIDv4(node.asString());
 	}
 }
 
@@ -535,7 +535,7 @@ EntityData EntityData::applyDelta(EntityData src, const EntityDataDelta& delta)
 	return src;
 }
 
-bool EntityData::matchesUUID(const UUID& uuid) const
+bool EntityData::matchesUUID(const UUIDv4& uuid) const
 {
 	HalleyAssertDev(uuid.isValid());
 	return prefabUUID == uuid || instanceUUID == uuid; 
@@ -557,7 +557,7 @@ bool EntityData::matchesUUID(const EntityData& other) const
 	}
 }
 
-void EntityData::instantiate(const UUID& uuid)
+void EntityData::instantiate(const UUIDv4& uuid)
 {
 	//instanceUUID = uuid; // This doesn't do anything, it immediately gets overriden by the next method...
 	generateChildUUID(uuid);
@@ -592,12 +592,12 @@ EntityData EntityData::instantiateWithAsCopy(const EntityData& instance) const
 	return clone;
 }
 
-void EntityData::instantiatePrefabs(const UUID& rootUUID, const Resources& resources)
+void EntityData::instantiatePrefabs(const UUIDv4& rootUUID, const Resources& resources)
 {
 	doInstantiatePrefabs(rootUUID, resources, 0);
 }
 
-void EntityData::doInstantiatePrefabs(const UUID& rootUUID, const Resources& resources, int depth)
+void EntityData::doInstantiatePrefabs(const UUIDv4& rootUUID, const Resources& resources, int depth)
 {
 	if (prefab.isEmpty()) {
 		instanceUUID = depth == 0 ? rootUUID : (rootUUID ^ prefabUUID);
@@ -623,7 +623,7 @@ void EntityData::doInstantiatePrefabs(const UUID& rootUUID, const Resources& res
 	}
 }
 
-EntityData EntityData::instantiatePrefabsAsCopy(const UUID& uuid, const Resources& resources) const
+EntityData EntityData::instantiatePrefabsAsCopy(const UUIDv4& uuid, const Resources& resources) const
 {
 	EntityData clone = *this;
 	clone.instantiatePrefabs(uuid, resources);
@@ -645,9 +645,9 @@ bool EntityData::hasPrefabInstances() const
 	return false;
 }
 
-void EntityData::generateChildUUID(const UUID& root)
+void EntityData::generateChildUUID(const UUIDv4& root)
 {
-	instanceUUID = UUID::xorUUIDs(prefabUUID, root);
+	instanceUUID = UUIDv4::xorUUIDs(prefabUUID, root);
 
 	for (auto& c: children) {
 		c.generateChildUUID(root);
@@ -703,7 +703,7 @@ bool EntityData::isSceneRoot() const
 	return sceneRoot;
 }
 
-std::optional<size_t> EntityData::getChildIndex(const UUID& uuid) const
+std::optional<size_t> EntityData::getChildIndex(const UUIDv4& uuid) const
 {
 	for (size_t i = 0; i < children.size(); ++i) {
 		if (children[i].getInstanceUUID() == uuid) {
@@ -729,10 +729,10 @@ size_t EntityData::getSizeBytes() const
 	return counter.total;
 }
 
-void EntityData::generateUUIDs(HashMap<UUID, UUID>& changes, gsl::span<const UUID> uuidsToChange)
+void EntityData::generateUUIDs(HashMap<UUIDv4, UUIDv4>& changes, gsl::span<const UUIDv4> uuidsToChange)
 {
 	if (uuidsToChange.empty() || std_ex::contains(uuidsToChange, instanceUUID)) {
-		const auto newValue = UUID::generate();
+		const auto newValue = UUIDv4::generate();
 		changes[instanceUUID] = newValue;
 		instanceUUID = newValue;
 	}
@@ -747,10 +747,10 @@ void EntityData::generateUUIDs(HashMap<UUID, UUID>& changes, gsl::span<const UUI
 }
 
 namespace {
-	void replaceUUIDInConfigNode(ConfigNode& value, const HashMap<UUID, UUID>& changes)
+	void replaceUUIDInConfigNode(ConfigNode& value, const HashMap<UUIDv4, UUIDv4>& changes)
 	{
 		if (value.getType() == ConfigNodeType::String) {
-			const auto uuid = UUID::tryParse(value.asString());
+			const auto uuid = UUIDv4::tryParse(value.asString());
 			if (uuid) {
 				const auto iter = changes.find(*uuid);
 				if (iter != changes.end()) {
@@ -769,7 +769,7 @@ namespace {
 	}
 }
 
-void EntityData::updateComponentUUIDs(const HashMap<UUID, UUID>& changes)
+void EntityData::updateComponentUUIDs(const HashMap<UUIDv4, UUIDv4>& changes)
 {
 	for (auto& [k, v]: components) {
 		replaceUUIDInConfigNode(v, changes);

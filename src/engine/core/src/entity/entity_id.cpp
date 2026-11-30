@@ -27,7 +27,7 @@ namespace {
 
 		String buffer;
 		const auto& value = node.asStringView("", &buffer);
-		const auto uuid = value.empty() ? UUID() : UUID(value);
+		const auto uuid = value.empty() ? UUIDv4() : UUIDv4(value);
 		if (!context.entityContext || !uuid.isValid()) {
 			return EntityId();
 		}
@@ -71,7 +71,7 @@ void EntityId::serialize(Serializer& s) const
 		if (const auto e = world->tryGetEntity(*this); e.isValid()) {
 			s << e.getInstanceUUID();
 		} else {
-			s << UUID();
+			s << UUIDv4();
 		}
 	} else {
 		throw Exception("Serializing EntityID requires World to be set in SerializationOptions.", HalleyExceptions::Entity);
@@ -82,7 +82,7 @@ void EntityId::deserialize(Deserializer& s)
 {
 	auto* world = s.getOptions().world;
 	if (world) {
-		UUID uuid;
+		UUIDv4 uuid;
 		s >> uuid;
 		
 		auto e = world->findEntity(uuid);

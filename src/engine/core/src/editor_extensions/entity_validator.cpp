@@ -127,7 +127,7 @@ World& EntityValidator::getWorld()
 	return world;
 }
 
-Vector<const EntityData*> EntityValidator::getEntityDataStack(const UUID& uuid) const
+Vector<const EntityData*> EntityValidator::getEntityDataStack(const UUIDv4& uuid) const
 {
 	Logger::logError("TODO: getEntityDataStack() is currently not implemented correctly");
 	return {};

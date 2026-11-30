@@ -121,7 +121,7 @@ void EntityNetworkChanges::pushEntity(Serializer& serializer, const EntityRef& e
     // Identity
     beginPage(serializer, Type::EntityIdentity);
 
-    UUID parentInstanceUUID = {};
+    UUIDv4 parentInstanceUUID = {};
     if (parent.has_value()) {
         parentInstanceUUID = parent->getInstanceUUID();
     }
@@ -343,7 +343,7 @@ void EntityNetworkChanges::writeJournal(Serializer& serializer, const Bytes& buf
     }
 }
 
-void EntityNetworkChanges::enumerateEntityPages(const HashSet<UUID>& filter,
+void EntityNetworkChanges::enumerateEntityPages(const HashSet<UUIDv4>& filter,
         const std::function<void (const Page& page, int pageIdx)>& onEntity) const
 {
     enumerateEntities(
@@ -393,7 +393,7 @@ EntityNetworkChanges::Page* EntityNetworkChanges::findNextComponent(int& pageIdx
     return nullptr;
 }
 
-const EntityNetworkChanges::Page& EntityNetworkChanges::findEntityByUUID(const UUID& uuid, int& pageIdx) const
+const EntityNetworkChanges::Page& EntityNetworkChanges::findEntityByUUID(const UUIDv4& uuid, int& pageIdx) const
 {
     for (int p = 0; p < pp; p++) {
         auto &page = pages[p];
@@ -668,7 +668,7 @@ EntityNetworkSerialize::InboundResult EntityNetworkSerialize::deserializeEntityU
         throw Exception("Unexpected entity network change type", HalleyExceptions::Network);
     }
 
-    UUID instanceUUID;
+    UUIDv4 instanceUUID;
     deserializer >> instanceUUID;
 
     InboundResult result = {};
@@ -744,10 +744,10 @@ EntityNetworkChanges::Type EntityNetworkSerialize::doDeserializeEntityUpdate(
     fetchNextPage(deserializer, type, size);
 
     if (type == EntityNetworkChanges::Type::EntityIdentity) {
-        UUID parentInstanceUUID;
+        UUIDv4 parentInstanceUUID;
         deserializer >> parentInstanceUUID;
 
-        UUID prefabUUID;
+        UUIDv4 prefabUUID;
         deserializer >> prefabUUID;
 
 #if INJECT_RUNTIME_CHECKS
@@ -856,7 +856,7 @@ EntityNetworkChanges::Type EntityNetworkSerialize::doDeserializeEntityUpdate(
     while (type == EntityNetworkChanges::Type::Entity) {
         size_t marker = deserializer.getPosition();
 
-        UUID childInstanceUUID;
+        UUIDv4 childInstanceUUID;
         deserializer >> childInstanceUUID;
 
         auto childEntityInfo = findChildEntity(entity, childInstanceUUID);
@@ -1161,7 +1161,7 @@ void EntityNetworkSerialize::fetchNextPage(Deserializer& deserializer, EntityNet
     }
 }
 
-std::optional<std::pair<EntityRef, EntityRef>> EntityNetworkSerialize::findChildEntity(const EntityRef& entity, const UUID& instanceUUID)
+std::optional<std::pair<EntityRef, EntityRef>> EntityNetworkSerialize::findChildEntity(const EntityRef& entity, const UUIDv4& instanceUUID)
 {
     for (auto child : entity.getChildren()) {
         if (child.getInstanceUUID() == instanceUUID) {

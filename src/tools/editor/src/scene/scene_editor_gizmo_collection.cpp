@@ -99,7 +99,7 @@ void SceneEditorGizmoCollection::refreshEntity()
 	}
 }
 
-void SceneEditorGizmoCollection::onEntityModified(const UUID& uuid, const EntityData& oldData, const EntityData& newData)
+void SceneEditorGizmoCollection::onEntityModified(const UUIDv4& uuid, const EntityData& oldData, const EntityData& newData)
 {
 	if (std_ex::contains_if(selectedEntities, [&] (const auto& e) { return e.getInstanceUUID() == uuid; })) {
 		if (newData.getComponents().size() != oldData.getComponents().size()) {

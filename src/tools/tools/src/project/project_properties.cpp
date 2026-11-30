@@ -12,7 +12,7 @@ ProjectProperties::ProjectProperties(Path propertiesFile)
 	load();
 }
 
-const UUID& ProjectProperties::getUUID() const
+const UUIDv4& ProjectProperties::getUUID() const
 {
 	return uuid;
 }
@@ -129,7 +129,7 @@ const LocalisationFilterRules& ProjectProperties::getLocFilterRules() const
 
 void ProjectProperties::loadDefaults()
 {
-	uuid = UUID::generate();
+	uuid = UUIDv4::generate();
 	name = "Halley Project";
 	assetPackManifest = "halley_project/asset_manifest.yaml";
 	binName = "";
@@ -156,7 +156,7 @@ void ProjectProperties::load()
 		const auto& node = file.getRoot();
 
 		if (node.hasKey("uuid")) {
-			uuid = UUID(node["uuid"].asString());
+			uuid = UUIDv4(node["uuid"].asString());
 		}
 		if (node.hasKey("name")) {
 			name = node["name"].asString();

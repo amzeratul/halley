@@ -45,8 +45,8 @@ namespace Halley {
 		explicit EntityDataDelta(EntityData&& to, const Options& options = Options());
 		EntityDataDelta(const EntityData& from, const EntityData& to, const Options& options = Options());
 		EntityDataDelta(const EntityData& from, EntityData&& to, const Options& options = Options());
-		EntityDataDelta(const EntityData& from, const EntityData& to, const UUID& rootUUID, Mode mode, const Options& options = Options());
-		EntityDataDelta(const EntityData& from, EntityData&& to, const UUID& rootUUID, Mode mode, const Options& options = Options());
+		EntityDataDelta(const EntityData& from, const EntityData& to, const UUIDv4& rootUUID, Mode mode, const Options& options = Options());
+		EntityDataDelta(const EntityData& from, EntityData&& to, const UUIDv4& rootUUID, Mode mode, const Options& options = Options());
 
 		EntityDataDelta(const EntityDataDelta& other) = default;
 		EntityDataDelta(EntityDataDelta&& other) noexcept = default;
@@ -64,12 +64,12 @@ namespace Halley {
 		const std::optional<String>& getVariant() const { return variant; }
 		const std::optional<String>& getEnableRules() const { return enableRules; }
 		const std::optional<uint8_t>& getFlags() const { return flags; }
-		const std::optional<UUID>& getPrefabUUID() const { return prefabUUID; }
-		const std::optional<UUID>& getInstanceUUID() const { return instanceUUID; }
-		const std::optional<UUID>& getParentUUID() const { return parentUUID; }
-		void setInstanceUUID(std::optional<UUID> uuid);
-		void setPrefabUUID(std::optional<UUID> uuid);
-		void setParentUUID(std::optional<UUID> uuid);
+		const std::optional<UUIDv4>& getPrefabUUID() const { return prefabUUID; }
+		const std::optional<UUIDv4>& getInstanceUUID() const { return instanceUUID; }
+		const std::optional<UUIDv4>& getParentUUID() const { return parentUUID; }
+		void setInstanceUUID(std::optional<UUIDv4> uuid);
+		void setPrefabUUID(std::optional<UUIDv4> uuid);
+		void setParentUUID(std::optional<UUIDv4> uuid);
 		void randomiseInstanceUUIDs();
 		void assignChildUUIDs();
 
@@ -81,16 +81,16 @@ namespace Halley {
 		const ConfigNode* tryGetComponentChanged(const String& compName) const;
 
 		const Vector<EntityData>& getChildrenAdded() const { return childrenAdded; }
-		Vector<std::pair<UUID, EntityDataDelta>>& getChildrenChanged() { return childrenChanged; }
-		const Vector<std::pair<UUID, EntityDataDelta>>& getChildrenChanged() const { return childrenChanged; }
-		const Vector<UUID>& getChildrenRemoved() const { return childrenRemoved; }
+		Vector<std::pair<UUIDv4, EntityDataDelta>>& getChildrenChanged() { return childrenChanged; }
+		const Vector<std::pair<UUIDv4, EntityDataDelta>>& getChildrenChanged() const { return childrenChanged; }
+		const Vector<UUIDv4>& getChildrenRemoved() const { return childrenRemoved; }
 
 		bool isSimpleDelta() const;
     	
         Type getType() const override;
 
-		void instantiate(const UUID& uuid);
-		EntityDataDelta instantiateAsCopy(const UUID& uuid) const;
+		void instantiate(const UUIDv4& uuid);
+		EntityDataDelta instantiateAsCopy(const UUIDv4& uuid) const;
 
 		bool modifiesTheSameAs(const EntityDataDelta& other) const;
 
@@ -111,9 +111,9 @@ namespace Halley {
 		std::optional<String> variant;
 		std::optional<String> enableRules;
 		std::optional<uint8_t> flags;
-    	std::optional<UUID> instanceUUID;
-    	std::optional<UUID> prefabUUID;
-		std::optional<UUID> parentUUID;
+    	std::optional<UUIDv4> instanceUUID;
+    	std::optional<UUIDv4> prefabUUID;
+		std::optional<UUIDv4> parentUUID;
 
 		bool deserializeChildrenComponentsAsDeltas = true;
 
@@ -122,9 +122,9 @@ namespace Halley {
 		Vector<String> componentOrder;
 
 		Vector<EntityData> childrenAdded;
-		Vector<std::pair<UUID, EntityDataDelta>> childrenChanged;
-		Vector<UUID> childrenRemoved;
-		Vector<UUID> childrenOrder;
+		Vector<std::pair<UUIDv4, EntityDataDelta>> childrenChanged;
+		Vector<UUIDv4> childrenRemoved;
+		Vector<UUIDv4> childrenOrder;
 
         enum class FieldId {
         	RESERVED, // DO NOT USE THIS, it's reserved in case the format needs to change
@@ -155,13 +155,13 @@ namespace Halley {
 		Vector<std::pair<String, ConfigNode>> getComponentEmptyStructure() const;
 
 		template <typename To>
-		void make(const EntityData& from, To&& to, const UUID& rootUUID, Mode mode, const Options& options);
+		void make(const EntityData& from, To&& to, const UUIDv4& rootUUID, Mode mode, const Options& options);
 	};
 
 	class SceneDataDelta {
 	public:
 		struct Entry {
-			UUID uuid;
+			UUIDv4 uuid;
 			uint64_t hash = 0;
 			std::shared_ptr<const EntityDataDelta> entityData; // EntityData is never modified once it is stored, so snapshots can share entries
 
@@ -172,9 +172,9 @@ namespace Halley {
 		};
 
 		void addEntity(Entry entry);
-		void addEntity(const UUID& uuid, uint64_t hash, EntityDataDelta entityData);
+		void addEntity(const UUIDv4& uuid, uint64_t hash, EntityDataDelta entityData);
 		const Vector<Entry>& getEntities() const;
-		const Entry* tryGetEntity(const UUID& uuid) const;
+		const Entry* tryGetEntity(const UUIDv4& uuid) const;
 
 		void serialize(Serializer& s) const;
     	void deserialize(Deserializer& s);
@@ -183,7 +183,7 @@ namespace Halley {
 
 	private:
 		Vector<Entry> entities;
-		HashMap<UUID, uint32_t> index;
+		HashMap<UUIDv4, uint32_t> index;
 
 		void buildIndex();
 	};

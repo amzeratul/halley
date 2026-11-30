@@ -8,7 +8,7 @@
 
 using namespace Halley;
 
-UUID::UUID(std::string_view strView)
+UUIDv4::UUIDv4(std::string_view strView)
 {
 	if (strView.length() != 36) {
 		throw Exception("Invalid UUID format", HalleyExceptions::Utils);
@@ -21,19 +21,19 @@ UUID::UUID(std::string_view strView)
 	Encode::decodeBase16(strView.substr(24, 12), span.subspan(10, 6));
 }
 
-UUID::UUID(const ConfigNode& node)
-	: UUID()
+UUIDv4::UUIDv4(const ConfigNode& node)
+	: UUIDv4()
 {
 	if (node.getType() == ConfigNodeType::String) {
 		if (auto value = tryParse(node.asString())) {
 			*this = *value;
 		}
 	} else if (node.getType() == ConfigNodeType::Bytes) {
-		*this = UUID(node.asBytes());
+		*this = UUIDv4(node.asBytes());
 	}
 }
 
-bool UUID::isUUID(std::string_view strView)
+bool UUIDv4::isUUID(std::string_view strView)
 {
 	if (strView.length() != 36) {
 		return false;
@@ -49,15 +49,15 @@ bool UUID::isUUID(std::string_view strView)
 	return true;
 }
 
-std::optional<UUID> UUID::tryParse(std::string_view strView)
+std::optional<UUIDv4> UUIDv4::tryParse(std::string_view strView)
 {
 	if (!isUUID(strView)) {
 		return {};
 	}
-	return UUID(strView);
+	return UUIDv4(strView);
 }
 
-String UUID::toString() const
+String UUIDv4::toString() const
 {
 	using namespace Encode;
 	const auto span = getBytes();
@@ -71,31 +71,31 @@ String UUID::toString() const
     return result;
 }
 
-ConfigNode UUID::toConfigNode() const
+ConfigNode UUIDv4::toConfigNode() const
 {
 	return ConfigNode(toString());
 }
 
-UUID UUID::generate()
+UUIDv4 UUIDv4::generate()
 {
-	UUID result;
+	UUIDv4 result;
 	auto bs = result.getWriteableBytes();
 	Random::getGlobal().getBytes(bs);
 	result.setVersionBits();
 	return result;
 }
 
-void UUID::serialize(Serializer& s) const
+void UUIDv4::serialize(Serializer& s) const
 {
 	s << getBytes();
 }
 
-void UUID::deserialize(Deserializer& s)
+void UUIDv4::deserialize(Deserializer& s)
 {
 	s >> getWriteableBytes();
 }
 
-ConfigNode ConfigNodeSerializer<UUID>::serialize(UUID id, const EntitySerializationContext& context)
+ConfigNode ConfigNodeSerializer<UUIDv4>::serialize(UUIDv4 id, const EntitySerializationContext& context)
 {
 	auto bytes = id.getBytes();
 	Bytes result;
@@ -104,7 +104,7 @@ ConfigNode ConfigNodeSerializer<UUID>::serialize(UUID id, const EntitySerializat
 	return ConfigNode(std::move(result));
 }
 
-UUID ConfigNodeSerializer<UUID>::deserialize(const EntitySerializationContext& context, const ConfigNode& node)
+UUIDv4 ConfigNodeSerializer<UUIDv4>::deserialize(const EntitySerializationContext& context, const ConfigNode& node)
 {
-	return UUID(node.asBytes());
+	return UUIDv4(node.asBytes());
 }

@@ -1153,8 +1153,8 @@ EntityId ScriptDataToEntityId::doGetEntityId(ScriptEnvironment& environment, con
 {
 	auto data = readDataPin(environment, node, 0);
 	if (data.getType() == ConfigNodeType::String) {
-		if (UUID::isUUID(data.asStringView())) {
-			if (auto entity = environment.getWorld().findEntity(UUID(data))) {
+		if (UUIDv4::isUUID(data.asStringView())) {
+			if (auto entity = environment.getWorld().findEntity(UUIDv4(data))) {
 				return entity->getEntityId();
 			} else {
 				return EntityId();

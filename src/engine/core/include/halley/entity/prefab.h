@@ -32,11 +32,11 @@ namespace Halley {
 		const EntityData& getEntityData() const;
 		virtual gsl::span<const EntityData> getEntityDatas() const;
 		virtual gsl::span<EntityData> getEntityDatas();
-		std::map<UUID, const EntityData*> getEntityDataMap() const;
+		std::map<UUIDv4, const EntityData*> getEntityDataMap() const;
 
-		const std::map<UUID, EntityDataDelta>& getEntitiesModified() const;
-		const std::set<UUID>& getEntitiesAdded() const;
-		const std::set<UUID>& getEntitiesRemoved() const;
+		const std::map<UUIDv4, EntityDataDelta>& getEntitiesModified() const;
+		const std::set<UUIDv4>& getEntitiesAdded() const;
+		const std::set<UUIDv4>& getEntitiesRemoved() const;
 
 		void setGameData(const String& key, ConfigNode data);
 		void removeGameData(const String& key);
@@ -47,7 +47,7 @@ namespace Halley {
 		virtual String getPrefabName() const;
 		String getPrefabIcon() const;
 
-		EntityData* findEntityData(const UUID& uuid);
+		EntityData* findEntityData(const UUIDv4& uuid);
 
 		virtual std::shared_ptr<Prefab> clone() const;
 
@@ -55,13 +55,13 @@ namespace Halley {
 
 		ResourceMemoryUsage getMemoryUsage() const override;
 
-		void generateUUIDs(gsl::span<const UUID> idsToChange = {}); // Will change all if this is empty
+		void generateUUIDs(gsl::span<const UUIDv4> idsToChange = {}); // Will change all if this is empty
 
 	protected:
 		struct Deltas {
-			std::map<UUID, EntityDataDelta> entitiesModified;
-			std::set<UUID> entitiesAdded;
-			std::set<UUID> entitiesRemoved;
+			std::map<UUIDv4, EntityDataDelta> entitiesModified;
+			std::set<UUIDv4> entitiesAdded;
+			std::set<UUIDv4> entitiesRemoved;
 		};
 
 		virtual EntityData makeEntityData(const ConfigNode& node) const;

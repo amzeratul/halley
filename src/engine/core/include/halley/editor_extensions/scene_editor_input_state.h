@@ -37,15 +37,15 @@ namespace Halley {
 		struct FieldChange {
 			String componentName;
 			String fieldName;
-			UUID entityId;
+			UUIDv4 entityId;
 			EntityData oldData;
 			EntityData* newData = nullptr;
 		};
 		
 		Vector<FieldChange> fieldsChanged;
-		std::optional<Vector<UUID>> newSelection;
+		std::optional<Vector<UUIDv4>> newSelection;
 		UIList::SelectionMode selectionMode = UIList::SelectionMode::Normal;
-		std::optional<UUID> mouseOver;
+		std::optional<UUIDv4> mouseOver;
 		bool blockRightClick = false;
 
 		void clear()

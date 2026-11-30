@@ -10,7 +10,7 @@ std::optional<ISceneData::EntityNodeData> WorldSceneData::tryGetWriteableEntityN
 	throw Exception("Not implemented", HalleyExceptions::Entity);
 }
 
-std::pair<Vector<UUID>, Vector<EntityData*>> WorldSceneData::getWriteableEntityDatas(gsl::span<const UUID> ids)
+std::pair<Vector<UUIDv4>, Vector<EntityData*>> WorldSceneData::getWriteableEntityDatas(gsl::span<const UUIDv4> ids)
 {
 	throw Exception("Not implemented", HalleyExceptions::Entity);
 }

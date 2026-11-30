@@ -44,12 +44,12 @@ namespace Halley {
 		std::optional<ProjectCommentCategory> categoryFilter;
 
 		void addComment(Vector2f pos, bool isWorldSpace);
-		void editComment(const UUID& uuid, std::function<void(bool)> callback = {});
-		void deleteComment(const UUID& uuid);
+		void editComment(const UUIDv4& uuid, std::function<void(bool)> callback = {});
+		void deleteComment(const UUIDv4& uuid);
 		void deleteComments();
 		void exportComments();
 
-		SceneEditorGizmoHandle makeHandle(const UUID& uuid, Vector2f pos);
+		SceneEditorGizmoHandle makeHandle(const UUIDv4& uuid, Vector2f pos);
 		void updateHandles();
 		Vector2f getWorldOffset() const;
 		Colour4f getCommentColour(ProjectCommentPriority priority) const;
@@ -60,7 +60,7 @@ namespace Halley {
 	class CommentEditWindow : public PopupWindow {
 	public:
 		using Callback = std::function<void(bool)>;
-		CommentEditWindow(UIFactory& factory, ProjectComments& comments, const UUID& uuid, Callback callback);
+		CommentEditWindow(UIFactory& factory, ProjectComments& comments, const UUIDv4& uuid, Callback callback);
 
 		void onAddedToRoot(UIRoot& root) override;
 		void onRemovedFromRoot(UIRoot& root) override;
@@ -71,7 +71,7 @@ namespace Halley {
 	private:
 		UIFactory& factory;
 		ProjectComments& comments;
-		UUID uuid;
+		UUIDv4 uuid;
 		Callback callback;
 
 		void loadComment();

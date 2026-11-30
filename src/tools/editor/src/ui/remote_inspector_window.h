@@ -20,7 +20,7 @@ namespace Halley {
 
         std::shared_ptr<InspectorServer> inspectorServer;
 
-        UUID curWorld;
+        UUIDv4 curWorld;
         EntityId curEntity;
 
     	void onWorldInfo(const Vector<InspectorWorldInfo>& infos);

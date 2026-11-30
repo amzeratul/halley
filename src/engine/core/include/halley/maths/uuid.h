@@ -14,21 +14,21 @@ namespace Halley {
 	class Deserializer;
 	class Serializer;
 
-	class UUID {
+	class UUIDv4 {
     public:
 
-		constexpr UUID()
+		constexpr UUIDv4()
 		{
 			qwords[0] = 0;
 			qwords[1] = 0;
 		}
 
-		UUID(std::array<Byte, 16> b)
+		UUIDv4(std::array<Byte, 16> b)
 		{
 			memcpy(qwords.data(), b.data(), 16);
 		}
 
-		UUID(gsl::span<const std::byte> b)
+		UUIDv4(gsl::span<const std::byte> b)
 		{
 			if (b.size_bytes() < 16) [[unlikely]] {
 				qwords[0] = 0;
@@ -39,7 +39,7 @@ namespace Halley {
 			}
 		}
 
-		UUID(const Bytes& b)
+		UUIDv4(const Bytes& b)
 		{
 			if (b.size() < 16) [[unlikely]] {
 				qwords[0] = 0;
@@ -50,28 +50,28 @@ namespace Halley {
 			}
 		}
 
-        explicit UUID(std::string_view str);
-        explicit UUID(const ConfigNode& node);
+        explicit UUIDv4(std::string_view str);
+        explicit UUIDv4(const ConfigNode& node);
 
         [[nodiscard]] static bool isUUID(std::string_view str);
-        [[nodiscard]] static std::optional<UUID> tryParse(std::string_view str);
+        [[nodiscard]] static std::optional<UUIDv4> tryParse(std::string_view str);
 
-		[[nodiscard]] constexpr bool operator==(const UUID& other) const
+		[[nodiscard]] constexpr bool operator==(const UUIDv4& other) const
 		{
 			return qwords == other.qwords;
 		}
 
-		[[nodiscard]] constexpr bool operator!=(const UUID& other) const
+		[[nodiscard]] constexpr bool operator!=(const UUIDv4& other) const
 		{
 			return qwords != other.qwords;
 		}
 
-		[[nodiscard]] constexpr bool operator<(const UUID& other) const
+		[[nodiscard]] constexpr bool operator<(const UUIDv4& other) const
 		{
 			return qwords < other.qwords;
 		}
 
-		[[nodiscard]] UUID operator^(const UUID& other) const
+		[[nodiscard]] UUIDv4 operator^(const UUIDv4& other) const
 		{
 			return xorUUIDs(*this, other);
 		}
@@ -79,11 +79,11 @@ namespace Halley {
 		String toString() const;
         ConfigNode toConfigNode() const;
 
-        [[nodiscard]] static UUID generate();
+        [[nodiscard]] static UUIDv4 generate();
 
-		[[nodiscard]] static UUID xorUUIDs(const UUID& one, const UUID& two)
+		[[nodiscard]] static UUIDv4 xorUUIDs(const UUIDv4& one, const UUIDv4& two)
 		{
-			UUID result;
+			UUIDv4 result;
 			for (size_t i = 0; i < result.qwords.size(); i++) {
 				result.qwords[i] = one.qwords[i] ^ two.qwords[i];
 			}
@@ -121,17 +121,17 @@ namespace Halley {
 	};
 
     template <>
-    class ConfigNodeSerializer<UUID> {
+    class ConfigNodeSerializer<UUIDv4> {
     public:
-        ConfigNode serialize(UUID id, const EntitySerializationContext& context);
-        UUID deserialize(const EntitySerializationContext& context, const ConfigNode& node);
+        ConfigNode serialize(UUIDv4 id, const EntitySerializationContext& context);
+        UUIDv4 deserialize(const EntitySerializationContext& context, const ConfigNode& node);
     };
 }
 
 template<>
-struct std::hash<Halley::UUID>
+struct std::hash<Halley::UUIDv4>
 {
-    constexpr std::size_t operator() (const Halley::UUID& uuid) const noexcept
+    constexpr std::size_t operator() (const Halley::UUIDv4& uuid) const noexcept
     {
 		const auto& vs = uuid.getQwords();
 		return vs[0] ^ vs[1];

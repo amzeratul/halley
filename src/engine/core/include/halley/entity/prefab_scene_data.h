@@ -10,7 +10,7 @@ namespace Halley {
         std::optional<EntityNodeData> tryGetWriteableEntityNodeData(const String& id) override;
         std::optional<ConstEntityNodeData> tryGetEntityNodeData(const String& id) override;
 
-    	std::pair<Vector<UUID>, Vector<EntityData*>> getWriteableEntityDatas(gsl::span<const UUID> ids) override;
+    	std::pair<Vector<UUIDv4>, Vector<EntityData*>> getWriteableEntityDatas(gsl::span<const UUIDv4> ids) override;
 
     	void reloadEntities(gsl::span<const String> ids, gsl::span<const EntityData*> datas) override;
         EntityTree getEntityTree() const override;
@@ -40,7 +40,7 @@ namespace Halley {
     	static EntityAndParent findEntityAndParent(gsl::span<EntityData> node, EntityData* previous, size_t idx, const String& id);
         static EntityAndParent findEntityAndParent(EntityData& node, EntityData* previous, size_t idx, const String& id);
 
-        void getWriteableEntityDatas(Vector<EntityData*>& result, gsl::span<EntityData> datas, gsl::span<const UUID> sortedIds);
+        void getWriteableEntityDatas(Vector<EntityData*>& result, gsl::span<EntityData> datas, gsl::span<const UUIDv4> sortedIds);
 
         static void addChild(EntityData& parent, int index, EntityData child);
         static EntityData removeChild(EntityData& parent, const String& childId);

@@ -55,7 +55,7 @@ void Prefab::reload(Resource&& resource)
 
 void Prefab::makeDefault()
 {
-	entityData.setInstanceUUID(UUID::generate());
+	entityData.setInstanceUUID(UUIDv4::generate());
 }
 
 void Prefab::serialize(Serializer& s) const
@@ -145,10 +145,10 @@ gsl::span<EntityData> Prefab::getEntityDatas()
 	return gsl::span<EntityData>(&entityData, 1);
 }
 
-std::map<UUID, const EntityData*> Prefab::getEntityDataMap() const
+std::map<UUIDv4, const EntityData*> Prefab::getEntityDataMap() const
 {
 	waitForLoad(true);
-	std::map<UUID, const EntityData*> dataMap;
+	std::map<UUIDv4, const EntityData*> dataMap;
 
 	if (isScene()) {
 		for (const auto& data: entityData.getChildren()) {
@@ -161,17 +161,17 @@ std::map<UUID, const EntityData*> Prefab::getEntityDataMap() const
 	return dataMap;
 }
 
-const std::map<UUID, EntityDataDelta>& Prefab::getEntitiesModified() const
+const std::map<UUIDv4, EntityDataDelta>& Prefab::getEntitiesModified() const
 {
 	return deltas.entitiesModified;
 }
 
-const std::set<UUID>& Prefab::getEntitiesAdded() const
+const std::set<UUIDv4>& Prefab::getEntitiesAdded() const
 {
 	return deltas.entitiesAdded;
 }
 
-const std::set<UUID>& Prefab::getEntitiesRemoved() const
+const std::set<UUIDv4>& Prefab::getEntitiesRemoved() const
 {
 	return deltas.entitiesRemoved;
 }
@@ -238,7 +238,7 @@ String Prefab::getPrefabIcon() const
 	return entityData.getIcon();
 }
 
-EntityData* Prefab::findEntityData(const UUID& uuid)
+EntityData* Prefab::findEntityData(const UUIDv4& uuid)
 {
 	waitForLoad(true);
 	if (!uuid.isValid()) {
@@ -271,9 +271,9 @@ ResourceMemoryUsage Prefab::getMemoryUsage() const
 	return result;
 }
 
-void Prefab::generateUUIDs(gsl::span<const UUID> uuidsToChange)
+void Prefab::generateUUIDs(gsl::span<const UUIDv4> uuidsToChange)
 {
-	HashMap<UUID, UUID> changes;
+	HashMap<UUIDv4, UUIDv4> changes;
 	entityData.generateUUIDs(changes, uuidsToChange);
 	entityData.updateComponentUUIDs(changes);
 }
@@ -412,7 +412,7 @@ Scene::Deltas Scene::generateSceneDeltas(const Scene& newScene) const
 	Deltas result;
 	
 	// Mapping of old entity data
-	std::map<UUID, const EntityData*> oldDatas;
+	std::map<UUIDv4, const EntityData*> oldDatas;
 	for (const auto& data: entityData.getChildren()) {
 		oldDatas[data.getInstanceUUID()] = &data;
 	}

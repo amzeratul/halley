@@ -32,11 +32,11 @@ namespace Halley {
 		
 		IDataInterpolator* tryGetInterpolator(const EntitySerializationContext& context, std::string_view componentName, std::string_view fieldName) const override;
 		IDataInterpolator* tryGetInterpolator(EntityId entityId, std::string_view componentName, std::string_view fieldName) const;
-		ConfigNode createComponentDelta(const UUID& instanceUUID, const String& componentName, const ConfigNode& from, const ConfigNode& to) const override;
+		ConfigNode createComponentDelta(const UUIDv4& instanceUUID, const String& componentName, const ConfigNode& from, const ConfigNode& to) const override;
 	
 	private:
 		DataInterpolatorSet* dataInterpolatorSet = nullptr;
-		HashMap<UUID, EntityId> uuids;
+		HashMap<UUIDv4, EntityId> uuids;
 
 		void collectUUIDs(EntityRef entity);
 	};

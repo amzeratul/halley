@@ -115,7 +115,7 @@ IDataInterpolator* DataInterpolatorSetRetriever::tryGetInterpolator(EntityId ent
 	}
 }
 
-ConfigNode DataInterpolatorSetRetriever::createComponentDelta(const UUID& instanceUUID, const String& componentName, const ConfigNode& from, const ConfigNode& origTo) const
+ConfigNode DataInterpolatorSetRetriever::createComponentDelta(const UUIDv4& instanceUUID, const String& componentName, const ConfigNode& from, const ConfigNode& origTo) const
 {
 	const auto iter = uuids.find(instanceUUID);
 	const EntityId entityId = iter != uuids.end() ? iter->second : EntityId();

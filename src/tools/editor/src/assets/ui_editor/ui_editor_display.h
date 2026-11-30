@@ -37,7 +37,7 @@ namespace Halley {
 
 	private:
 		UIEditor* editor = nullptr;
-		std::map<UUID, std::shared_ptr<IUIElement>> elements;
+		std::map<UUIDv4, std::shared_ptr<IUIElement>> elements;
 		std::shared_ptr<const IUIElement> curElement;
 		int maxAdjustment = 0;
 
@@ -65,7 +65,7 @@ namespace Halley {
 
 		std::optional<std::shared_ptr<UIWidget>> prePressMouse(Vector2f mousePos, int button, KeyMods keyMods) override;
 		void pressMouse(Vector2f mousePos, int button, KeyMods keyMods) override;
-		UUID getUUIDOfWidgetClicked(const UIWidget& widget) const;
+		UUIDv4 getUUIDOfWidgetClicked(const UIWidget& widget) const;
 
 	private:
 		Rect4f transformRect(Rect4f r) const;

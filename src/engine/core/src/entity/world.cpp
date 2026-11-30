@@ -36,7 +36,7 @@ World::World(const HalleyAPI& api, Resources& resources, std::shared_ptr<WorldRe
 	, alwaysEnabledComponents(this->reflection->getAlwaysEnabledComponents()) // Watch out for initialisation order!
 	, updateMemoryPool(std::make_unique<TempMemoryPool>(1 * 1024 * 1024))
 	, renderMemoryPool(std::make_unique<TempMemoryPool>(1 * 1024 * 1024))
-	, uuid(UUID::generate())
+	, uuid(UUIDv4::generate())
 {
 }
 
@@ -55,7 +55,7 @@ World::World(World& world, StagingWorldTag tag)
 	, alwaysEnabledComponents(world.alwaysEnabledComponents)
 	, updateMemoryPool(std::make_unique<TempMemoryPool>(16 * 1024))
 	, renderMemoryPool(std::make_unique<TempMemoryPool>(16 * 1024))
-	, uuid(UUID::generate())
+	, uuid(UUIDv4::generate())
 {
 }
 
@@ -227,23 +227,23 @@ Service& World::addService(std::shared_ptr<Service> service)
 
 EntityRef World::createEntity(String name, std::optional<EntityRef> parent)
 {
-	return createEntity(UUID(), name, parent);
+	return createEntity(UUIDv4(), name, parent);
 }
 
 EntityRef World::createEntity(String name, EntityId parentId)
 {
-	return createEntity(UUID(), name, tryGetEntity(parentId));
+	return createEntity(UUIDv4(), name, tryGetEntity(parentId));
 }
 
-EntityRef World::createEntity(UUID uuid, String name, EntityId parentId)
+EntityRef World::createEntity(UUIDv4 uuid, String name, EntityId parentId)
 {
 	return createEntity(uuid, name, tryGetEntity(parentId));
 }
 
-EntityRef World::createEntity(UUID uuid, String name, std::optional<EntityRef> parent, WorldPartitionId worldPartition)
+EntityRef World::createEntity(UUIDv4 uuid, String name, std::optional<EntityRef> parent, WorldPartitionId worldPartition)
 {
 	if (!uuid.isValid()) {
-		uuid = UUID::generate();
+		uuid = UUIDv4::generate();
 	}
 
 	// Don't do this check in release mode as it's somewhat expensive
@@ -468,7 +468,7 @@ const Entity* World::tryGetRawEntity(EntityId id) const
 	return *v;
 }
 
-std::optional<EntityRef> World::findEntity(const UUID& id)
+std::optional<EntityRef> World::findEntity(const UUIDv4& id)
 {
 	const auto result = uuidMap.find(id);
 	if (result != uuidMap.end()) {
@@ -643,7 +643,7 @@ bool World::isEditor() const
 	return editor;
 }
 
-void World::onEntityDestroyed(const UUID& uuid)
+void World::onEntityDestroyed(const UUIDv4& uuid)
 {
 	uuidMap.erase(uuid);
 }
@@ -1200,7 +1200,7 @@ const String& World::getName() const
 	return name;
 }
 
-const UUID& World::getUUID() const
+const UUIDv4& World::getUUID() const
 {
 	return uuid;
 }

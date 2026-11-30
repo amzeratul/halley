@@ -111,7 +111,7 @@ void SceneEditor::update(Time t, SceneEditorInputState inputState, SceneEditorOu
 
 	const bool canSelectEntities = gizmoCollection->canSelectEntities();
 	if (!canSelectEntities) {
-		outputState.newSelection = Vector<UUID>();
+		outputState.newSelection = Vector<UUIDv4>();
 		outputState.selectionMode = UIList::SelectionMode::Normal;
 	}
 
@@ -339,7 +339,7 @@ void SceneEditor::cycleHighlight(int delta)
 	highlightDelta += delta;
 }
 
-void SceneEditor::setEntityHighlightedOnList(const UUID& id, bool forceShow)
+void SceneEditor::setEntityHighlightedOnList(const UUIDv4& id, bool forceShow)
 {
 	auto entity = world->findEntity(id).value_or(EntityRef());
 	if (forceShow) {
@@ -580,7 +580,7 @@ void SceneEditor::setupTools(UIList& toolList, ISceneEditorGizmoCollection& gizm
 	gizmoCollection.generateList(toolList);
 }
 
-void SceneEditor::setSelectedEntities(Vector<UUID> uuids, Vector<EntityData*> entityDatas)
+void SceneEditor::setSelectedEntities(Vector<UUIDv4> uuids, Vector<EntityData*> entityDatas)
 {
 	HalleyAssertDev(uuids.size() == entityDatas.size());
 
@@ -602,7 +602,7 @@ void SceneEditor::setSelectedEntities(Vector<UUID> uuids, Vector<EntityData*> en
 	updateEntityFocused();
 }
 
-void SceneEditor::showEntity(const UUID& id)
+void SceneEditor::showEntity(const UUIDv4& id)
 {
 	auto e = getWorld().findEntity(id);
 	
@@ -670,7 +670,7 @@ void SceneEditor::onSceneContextMenuSelection(const String& id)
 void SceneEditor::onSceneContextMenuHighlight(const String& id)
 {
 	if (id.startsWith("entity:")) {
-		forceFocusEntity = getEntity(UUID(id.mid(7)));
+		forceFocusEntity = getEntity(UUIDv4(id.mid(7)));
 	} else {
 		forceFocusEntity.reset();
 	}
@@ -698,7 +698,7 @@ void SceneEditor::onInit(std::shared_ptr<const UIColourScheme> colourScheme)
 {
 }
 
-EntityRef SceneEditor::getEntity(const UUID& id) const
+EntityRef SceneEditor::getEntity(const UUIDv4& id) const
 {
 	return getWorld().findEntity(id).value();
 }
@@ -812,10 +812,10 @@ void SceneEditor::onClick(const SceneEditorInputState& input, SceneEditorOutputS
 	output.selectionMode = input.ctrlHeld ? UIList::SelectionMode::CtrlSelect : UIList::SelectionMode::Normal;
 	const auto bestEntity = getRootEntityAt(input.mousePos.value(), false, canSelectSprite ? EntityAtPositionSelectMode::All : EntityAtPositionSelectMode::NonSprite);
 	if (bestEntity.isValid()) {
-		output.newSelection = Vector<UUID>();
+		output.newSelection = Vector<UUIDv4>();
 		output.newSelection->push_back(bestEntity.getInstanceUUID());
 	} else if (canSelectSprite) {
-		output.newSelection = Vector<UUID>();
+		output.newSelection = Vector<UUIDv4>();
 	}
 }
 
@@ -834,7 +834,7 @@ void SceneEditor::onStartSelectionBox()
 void SceneEditor::onSelectionBox(const SceneEditorInputState& input, SceneEditorOutputState& output)
 {
 	const auto& entities = getRootEntitiesAt(*input.selectionBox, false, EntityAtPositionSelectMode::All);
-	Vector<UUID> results;
+	Vector<UUIDv4> results;
 
 	if (input.shiftHeld || input.altHeld) {
 		results = selBoxStartSelectedEntities;
@@ -848,11 +848,11 @@ void SceneEditor::onSelectionBox(const SceneEditorInputState& input, SceneEditor
 			}
 		} else if (input.altHeld) {
 			// Subtract from selection
-			std::set<UUID> toErase;
+			std::set<UUIDv4> toErase;
 			for (auto& e: entities) {
 				toErase.insert(e.getInstanceUUID());
 			}
-			std_ex::erase_if(results, [&] (UUID id) { return std_ex::contains(toErase, id); });
+			std_ex::erase_if(results, [&] (UUIDv4 id) { return std_ex::contains(toErase, id); });
 		}
 	} else {
 		results.reserve(entities.size());
@@ -872,7 +872,7 @@ void SceneEditor::setAssetPreviewGenerator(AssetPreviewGenerator& generator)
 
 Transform2DComponent* SceneEditor::getTransform(const String& entityId)
 {
-	auto e = world->findEntity(UUID(entityId));
+	auto e = world->findEntity(UUIDv4(entityId));
 	if (e.has_value()) {
 		return e->tryGetComponent<Transform2DComponent>();
 	}

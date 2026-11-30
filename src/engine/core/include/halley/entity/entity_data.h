@@ -49,9 +49,9 @@ namespace Halley {
     	virtual const String& getEnableRules() const = 0;
         virtual uint8_t getFlags() const = 0;
     	virtual bool getFlag(Flag flag) const = 0;
-        virtual const UUID& getInstanceUUID() const = 0;
-        virtual const UUID& getPrefabUUID() const = 0;
-        virtual const UUID& getParentUUID() const = 0;
+        virtual const UUIDv4& getInstanceUUID() const = 0;
+        virtual const UUIDv4& getPrefabUUID() const = 0;
+        virtual const UUIDv4& getParentUUID() const = 0;
 
         virtual size_t getNumChildren() const = 0;
         virtual const IEntityConcreteData* getChild(size_t idx, EntityDataAppliedDelta& buffer) const = 0;
@@ -68,7 +68,7 @@ namespace Halley {
         }
         virtual std::tuple<std::string_view, const ConfigNode*, const ConfigNode*> getComponentAndDelta(size_t idx) const = 0;
 
-		virtual bool hasChildWithUUID(const UUID& uuid) const;
+		virtual bool hasChildWithUUID(const UUIDv4& uuid) const;
 	};
 
     class IComponentConfigNodeFormatCallback {
@@ -83,7 +83,7 @@ namespace Halley {
     public:
     	EntityData();
     	
-        explicit EntityData(UUID instanceUUID);
+        explicit EntityData(UUIDv4 instanceUUID);
     	EntityData(const ConfigNode& data, bool isPrefab);
         EntityData(const EntityData& other) = default;
     	EntityData(EntityData&& other) noexcept = default;
@@ -105,9 +105,9 @@ namespace Halley {
     	const String& getEnableRules() const override { return enableRules; }
         uint8_t getFlags() const override { return flags; }
         bool getFlag(Flag flag) const override;
-    	const UUID& getInstanceUUID() const override { return instanceUUID; }
-    	const UUID& getPrefabUUID() const override { return prefabUUID; }
-    	const UUID& getParentUUID() const override { return parentUUID; }
+    	const UUIDv4& getInstanceUUID() const override { return instanceUUID; }
+    	const UUIDv4& getPrefabUUID() const override { return prefabUUID; }
+    	const UUIDv4& getParentUUID() const override { return parentUUID; }
 
     	const Vector<EntityData>& getChildren() const { return children; }
     	Vector<EntityData>& getChildren() { return children; }
@@ -123,11 +123,11 @@ namespace Halley {
     	std::tuple<std::string_view, const ConfigNode*, const ConfigNode*> getComponentAndDelta(size_t idx) const override;
         const ConfigNode* tryGetComponent(const String& componentName) const;
 
-        bool fillEntityDataStack(Vector<const EntityData*>& stack, const UUID& entityId) const;
+        bool fillEntityDataStack(Vector<const EntityData*>& stack, const UUIDv4& entityId) const;
 
-  	    const EntityData* tryGetPrefabUUID(const UUID& uuid) const;
-        const EntityData* tryGetInstanceUUID(const UUID& uuid) const;
-    	EntityData* tryGetInstanceUUID(const UUID& uuid);
+  	    const EntityData* tryGetPrefabUUID(const UUIDv4& uuid) const;
+        const EntityData* tryGetInstanceUUID(const UUIDv4& uuid) const;
+    	EntityData* tryGetInstanceUUID(const UUIDv4& uuid);
         const ConfigNode& getFieldData(const String& componentName, const String& fieldName) const;
         
     	void setName(String name);
@@ -137,9 +137,9 @@ namespace Halley {
         void setEnableRules(String enableRules);
         bool setFlag(Flag flag, bool value);
         void randomiseInstanceUUIDs();
-    	void setInstanceUUID(UUID instanceUUID);
-    	void setPrefabUUID(UUID prefabUUID);
-        void setParentUUID(UUID parentUUID);
+    	void setInstanceUUID(UUIDv4 instanceUUID);
+    	void setPrefabUUID(UUIDv4 prefabUUID);
+        void setParentUUID(UUIDv4 parentUUID);
 	   	void setChildren(Vector<EntityData> children);
     	void setComponents(Vector<std::pair<String, ConfigNode>> components);
         void setComponent(const String& componentName, ConfigNode data);
@@ -147,17 +147,17 @@ namespace Halley {
     	void applyDelta(const EntityDataDelta& delta);
         static EntityData applyDelta(EntityData src, const EntityDataDelta& delta);
 
-    	bool matchesUUID(const UUID& uuid) const;
+    	bool matchesUUID(const UUIDv4& uuid) const;
     	bool matchesUUID(const EntityData& other) const;
 
         void updateComponent(const String& id, const ConfigNode& data);
         void updateChild(const EntityData& instanceChildData);
 
-    	void instantiate(const UUID& uuid);
+    	void instantiate(const UUIDv4& uuid);
 		void instantiateWith(const EntityData& instance);
 	    EntityData instantiateWithAsCopy(const EntityData& instance) const;
-	    void instantiatePrefabs(const UUID& rootUUID, const Resources& resources);
-	    EntityData instantiatePrefabsAsCopy(const UUID& uuid, const Resources& resources) const;
+	    void instantiatePrefabs(const UUIDv4& rootUUID, const Resources& resources);
+	    EntityData instantiatePrefabsAsCopy(const UUIDv4& uuid, const Resources& resources) const;
 		bool hasPrefabInstances() const;
 
         Type getType() const override;
@@ -165,12 +165,12 @@ namespace Halley {
     	void setSceneRoot(bool root);
     	bool isSceneRoot() const;
 
-        std::optional<size_t> getChildIndex(const UUID& uuid) const;
+        std::optional<size_t> getChildIndex(const UUIDv4& uuid) const;
 
         size_t getSizeBytes() const;
 
-        void generateUUIDs(HashMap<UUID, UUID>& changes, gsl::span<const UUID> uuidsToChange);  // Will change all if the span is empty
-        void updateComponentUUIDs(const HashMap<UUID, UUID>& changes);
+        void generateUUIDs(HashMap<UUIDv4, UUIDv4>& changes, gsl::span<const UUIDv4> uuidsToChange);  // Will change all if the span is empty
+        void updateComponentUUIDs(const HashMap<UUIDv4, UUIDv4>& changes);
 
 	    void postProcessAddedChild(const HashSet<String>& ignoreComponents, bool removeEmptyComponents);
         void makeComponentChangesIntoDeltas();
@@ -188,9 +188,9 @@ namespace Halley {
         uint8_t flags = 0;
     	bool sceneRoot = false;
 
-    	UUID instanceUUID;
-    	UUID prefabUUID;
-    	UUID parentUUID;
+    	UUIDv4 instanceUUID;
+    	UUIDv4 prefabUUID;
+    	UUIDv4 parentUUID;
 
     	String name;
     	String prefab;
@@ -199,9 +199,9 @@ namespace Halley {
         String enableRules;
 
     	void addComponent(String key, ConfigNode data);
-    	void parseUUID(UUID& dst, const ConfigNode& node);
-    	void generateChildUUID(const UUID& root);
+    	void parseUUID(UUIDv4& dst, const ConfigNode& node);
+    	void generateChildUUID(const UUIDv4& root);
     	void instantiateData(const EntityData& instance);
-	    void doInstantiatePrefabs(const UUID& rootUUID, const Resources& resources, int depth);
+	    void doInstantiatePrefabs(const UUIDv4& rootUUID, const Resources& resources, int depth);
 	};
 }

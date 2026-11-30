@@ -44,25 +44,25 @@ EntityDataDelta::EntityDataDelta(const EntityData& from, EntityData&& to, const 
 	make(from, std::move(to), rootUUID, Mode::Regular, options);
 }
 
-EntityDataDelta::EntityDataDelta(const EntityData& from, const EntityData& to, const UUID& rootUUID, Mode mode, const Options& options)
+EntityDataDelta::EntityDataDelta(const EntityData& from, const EntityData& to, const UUIDv4& rootUUID, Mode mode, const Options& options)
 {
 	make(from, to, rootUUID, mode, options);
 }
 
-EntityDataDelta::EntityDataDelta(const EntityData& from, EntityData&& to, const UUID& rootUUID, Mode mode, const Options& options)
+EntityDataDelta::EntityDataDelta(const EntityData& from, EntityData&& to, const UUIDv4& rootUUID, Mode mode, const Options& options)
 {
 	make(from, std::move(to), rootUUID, mode, options);
 }
 
 template <typename To>
-void EntityDataDelta::make(const EntityData& from, To&& to, const UUID& rootUUID, Mode mode, const Options& options)
+void EntityDataDelta::make(const EntityData& from, To&& to, const UUIDv4& rootUUID, Mode mode, const Options& options)
 {
 	// In Instancing mode, "from" is an uninstantiated prefab, so use the instance UUIDs that EntityData::doInstantiatePrefabs() would have given it
 	const auto fromInstanceUUID = mode == Mode::Instancing ?
 		(to.instanceUUID == rootUUID ? rootUUID : rootUUID ^ from.prefabUUID) :
 		from.instanceUUID;
 
-	auto matchesEntityUUIDs = [](const UUID& instanceUUID, const UUID& prefabUUID, const UUID& otherInstanceUUID, const UUID& otherPrefabUUID)
+	auto matchesEntityUUIDs = [](const UUIDv4& instanceUUID, const UUIDv4& prefabUUID, const UUIDv4& otherInstanceUUID, const UUIDv4& otherPrefabUUID)
 	{
 		if (instanceUUID.isValid()) {
 			return instanceUUID == otherInstanceUUID || instanceUUID == otherPrefabUUID || (prefabUUID.isValid() && prefabUUID == otherInstanceUUID);
@@ -327,24 +327,24 @@ void EntityDataDelta::deserialize(Deserializer& s)
 	assignChildUUIDs();
 }
 
-void EntityDataDelta::setInstanceUUID(std::optional<UUID> uuid)
+void EntityDataDelta::setInstanceUUID(std::optional<UUIDv4> uuid)
 {
 	instanceUUID = uuid;
 }
 
-void EntityDataDelta::setPrefabUUID(std::optional<UUID> uuid)
+void EntityDataDelta::setPrefabUUID(std::optional<UUIDv4> uuid)
 {
 	prefabUUID = uuid;
 }
 
-void EntityDataDelta::setParentUUID(std::optional<UUID> uuid)
+void EntityDataDelta::setParentUUID(std::optional<UUIDv4> uuid)
 {
 	parentUUID = uuid;
 }
 
 void EntityDataDelta::randomiseInstanceUUIDs()
 {
-	instanceUUID = UUID::generate();
+	instanceUUID = UUIDv4::generate();
 	for (auto& c: childrenAdded) {
 		c.randomiseInstanceUUIDs();
 	}
@@ -401,24 +401,24 @@ IEntityData::Type EntityDataDelta::getType() const
 	return Type::Delta;
 }
 
-void EntityDataDelta::instantiate(const UUID& uuid)
+void EntityDataDelta::instantiate(const UUIDv4& uuid)
 {
 	for (auto& c: childrenAdded) {
 		c.instantiate(uuid);
 	}
 	for (auto& c: childrenChanged) {
-		c.first = UUID::xorUUIDs(uuid, c.first);
+		c.first = UUIDv4::xorUUIDs(uuid, c.first);
 		c.second.instantiate(uuid);
 	}
 	for (auto& c: childrenRemoved) {
-		c = UUID::xorUUIDs(uuid, c);
+		c = UUIDv4::xorUUIDs(uuid, c);
 	}
 	for (auto& c: childrenOrder) {
-		c = UUID::xorUUIDs(uuid, c);
+		c = UUIDv4::xorUUIDs(uuid, c);
 	}
 }
 
-EntityDataDelta EntityDataDelta::instantiateAsCopy(const UUID& uuid) const
+EntityDataDelta EntityDataDelta::instantiateAsCopy(const UUIDv4& uuid) const
 {
 	EntityDataDelta result = *this;
 	result.instantiate(uuid);
@@ -713,7 +713,7 @@ void SceneDataDelta::addEntity(Entry entry)
 	entities.emplace_back(std::move(entry));
 }
 
-void SceneDataDelta::addEntity(const UUID& uuid, uint64_t hash, EntityDataDelta entityData)
+void SceneDataDelta::addEntity(const UUIDv4& uuid, uint64_t hash, EntityDataDelta entityData)
 {
 	entityData.assignChildUUIDs();
 	addEntity(Entry{ .uuid = uuid, .hash = hash, .entityData = std::make_shared<const EntityDataDelta>(std::move(entityData)) });
@@ -724,7 +724,7 @@ const Vector<SceneDataDelta::Entry>& SceneDataDelta::getEntities() const
 	return entities;
 }
 
-const SceneDataDelta::Entry* SceneDataDelta::tryGetEntity(const UUID& uuid) const
+const SceneDataDelta::Entry* SceneDataDelta::tryGetEntity(const UUIDv4& uuid) const
 {
 	const auto iter = index.find(uuid);
 	if (iter != index.end()) {
@@ -747,7 +747,7 @@ void SceneDataDelta::deserialize(Deserializer& s)
 	s >> version;
 
 	if (version == 1) {
-		Vector<std::pair<UUID, EntityDataDelta>> es;
+		Vector<std::pair<UUIDv4, EntityDataDelta>> es;
 		s >> es;
 		entities.resize(es.size());
 		for (size_t i = 0; i < es.size(); ++i) {

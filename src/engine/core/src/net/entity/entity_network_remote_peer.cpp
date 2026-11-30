@@ -677,12 +677,12 @@ void EntityNetworkRemotePeer::receiveCreateEntity(const EntityNetworkMessageCrea
 		return;
 	}
 
-	const auto targetParentUUID = delta.getParentUUID().value_or(UUID());
+	const auto targetParentUUID = delta.getParentUUID().value_or(UUIDv4());
 	if (targetParentUUID.isValid()) {
 		const auto parentEntity = parentSession->getWorld().findEntity(targetParentUUID);
 		if (!parentEntity) {
 			//Logger::logError("Can't instantiate network entity " + toString(msg.entityId) + " from prefab \"" + delta.getPrefab() + "\" - parent " + toString(targetParentUUID) + " not found");
-			const auto instanceUUID = delta.getInstanceUUID().value_or(UUID());
+			const auto instanceUUID = delta.getInstanceUUID().value_or(UUIDv4());
 			pendingEntities[msg.entityId] = PendingEntity{ msg.entityId, {instanceUUID, targetParentUUID}, std::move(delta), msg.worldPartition, {} };
 			return;
 		} else if (!parentEntity->isValid() || !parentEntity->isAlive()) {
@@ -831,7 +831,7 @@ EntityRef EntityNetworkRemotePeer::createRemoteEntity(EntityNetworkId id, const 
 		parentSession->getFactory().updateEntity(entity, delta, EntitySerialization::makeMask(EntitySerialization::Type::Prefab, EntitySerialization::Type::Network));
 	}
 
-	if (const UUID& parentUUID = entityData->getParentUUID(); parentUUID.isValid()) {
+	if (const UUIDv4& parentUUID = entityData->getParentUUID(); parentUUID.isValid()) {
 		if (auto parentEntity = parentSession->getWorld().findEntity(parentUUID); parentEntity) {
 			if (parentEntity != entity.tryGetParent()) {
 				entity.setParent(parentEntity.value());
@@ -1055,7 +1055,7 @@ void EntityNetworkRemotePeer::trySpawningPendingEntities()
 				}
 			}
 		} else {
-			if (const auto parentEntity = parentSession->getWorld().findEntity(data.data->getParentUUID().value_or(UUID()))) {
+			if (const auto parentEntity = parentSession->getWorld().findEntity(data.data->getParentUUID().value_or(UUIDv4()))) {
 				if (parentEntity) {
 					createPendingEntity(data);
 					toRemove += id;
