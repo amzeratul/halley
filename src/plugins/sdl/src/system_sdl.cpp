@@ -527,8 +527,12 @@ std::shared_ptr<IClipboard> SystemSDL::getClipboard() const
 }
 
 
+
 #if defined(_WIN32) && !defined(WITH_GDK)
 #pragma warning(default: 6320 6322)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #include <Windows.h>
 const DWORD MS_VC_EXCEPTION=0x406D1388;
 

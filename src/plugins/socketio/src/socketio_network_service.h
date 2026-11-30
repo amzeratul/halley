@@ -4,6 +4,9 @@
 #include "halley/net/connection/network_service.h"
 
 #if defined(WITH_GDK)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #include <Windows.h>
 #include <winhttp.h>
 #endif
