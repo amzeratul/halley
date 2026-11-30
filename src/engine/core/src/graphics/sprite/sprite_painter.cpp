@@ -321,11 +321,11 @@ void SpritePainter::addCopy(const Sprite& sprite, int mask, int layer, float tie
 	dirty = true;
 }
 
-void SpritePainter::add(gsl::span<const Sprite> sprites, int mask, int layer, float tieBreaker, std::optional<Rect4f> clip)
+void SpritePainter::add(gsl::span<const Sprite> sprites, int mask, int layer, float tieBreaker, std::optional<Rect4f> clip, std::optional<Colour4f> multCol)
 {
 	if (!sprites.empty()) {
-		if (forceCopy) {
-			addCopy(sprites, mask, layer, tieBreaker, clip);
+		if (forceCopy || multCol) {
+			addCopy(sprites, mask, layer, tieBreaker, clip, multCol);
 		} else {
 			HalleyAssertDev(mask >= 0);
 			for (auto& sprite: sprites) {
@@ -337,7 +337,7 @@ void SpritePainter::add(gsl::span<const Sprite> sprites, int mask, int layer, fl
 	}
 }
 
-void SpritePainter::addCopy(gsl::span<const Sprite> sprites, int mask, int layer, float tieBreaker, std::optional<Rect4f> clip)
+void SpritePainter::addCopy(gsl::span<const Sprite> sprites, int mask, int layer, float tieBreaker, std::optional<Rect4f> clip, std::optional<Colour4f> multCol)
 {
 	HalleyAssertDev(mask >= 0);
 	if (!sprites.empty()) {
@@ -348,6 +348,9 @@ void SpritePainter::addCopy(gsl::span<const Sprite> sprites, int mask, int layer
 		cachedSprites.reserve(cachedSprites.size() + sprites.size());
 		for (auto& s: sprites) {
 			cachedSprites.push_back(s.clone(false));
+			if (multCol) {
+				cachedSprites.back().getColour() *= *multCol;
+			}
 		}
 		dirty = true;
 	}

@@ -647,7 +647,7 @@ void Particles::updateSprites(Time t)
 			.setPosition(particle.pos.xy() + Vector2f(0, -particle.pos.z))
 			.setRotation(particle.angle)
 			.setScale(scaleCurve.evaluate(t) * particle.scale)
-			.setColour(colourGradient.evaluatePrecomputed(t))
+			.setColour(colourGradient.evaluatePrecomputed(t) * colour)
 			.setCustom1(Vector4f(particle.pos.xy(), 0, 0));
 	}
 }

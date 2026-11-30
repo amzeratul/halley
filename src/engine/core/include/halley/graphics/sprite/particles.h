@@ -66,6 +66,8 @@ namespace Halley {
 
 		void setEnabled(bool enabled);
 		bool isEnabled() const;
+		void setColour(Colour4f colour) { this->colour = colour; }
+		Colour4f getColour() const { return colour; }
 
 		void setSpawnRate(float value);
 		float getSpawnRate() const;
@@ -185,6 +187,7 @@ namespace Halley {
 		Range<float> trailSpawnInterval;
 		bool toggleToBurst = false;
 		bool toggleBurstPending = false;
+		Colour4f colour = Colour4f(1, 1, 1, 1);
 
 		Vector<Sprite> baseSprites;
 		std::shared_ptr<const Animation> baseAnimation;
