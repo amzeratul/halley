@@ -218,6 +218,7 @@ set(SOURCES ${SOURCES} ${OGG_FILES} ${VORBIS_FILES} ${LUA_FILES} ${NOGG_FILES})
 assign_source_group(${SOURCES})
 assign_source_group(${HEADERS})
 
+set_target_properties(halley-contrib PROPERTIES UNITY_BUILD_MODE GROUP)
 add_library (halley-contrib ${SOURCES} ${HEADERS})
 
 if (_GAMING_XBOX OR _GAMING_DESKTOP)
