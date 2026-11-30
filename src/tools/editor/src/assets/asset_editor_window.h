@@ -1,3 +1,5 @@
+#pragma once
+
 #include "halley/ui/ui_widget.h"
 #include "halley/ui/widgets/ui_list.h"
 #include "halley/ui/widgets/ui_paged_pane.h"
