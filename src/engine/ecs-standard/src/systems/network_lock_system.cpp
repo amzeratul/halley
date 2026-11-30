@@ -703,7 +703,7 @@ private:
 	{
 	    const auto* root = tryFindNetworkRoot(id);
 		if (!root && !useFallback) {
-			Logger::logError("NetworkLockSystem failed to find root for entity " + id.toDetailedString());
+			Logger::logWarning("NetworkLockSystem failed to find root for entity " + id.toDetailedString());
 			return {};
 		}
 	    return root ? root->entityId : id;
@@ -711,6 +711,11 @@ private:
 
 	[[nodiscard]] const NetworkFamily* tryFindNetworkRoot(EntityId entityId) const
 	{
+		auto entity = getWorld().tryGetEntity(entityId);
+		if (!entity.isValid()) {
+			return nullptr;
+		}
+
 		if (const auto* e = networkFamily.tryFind(entityId)) {
 			return e;
 		}
