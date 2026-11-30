@@ -1,3 +1,5 @@
+#pragma once
+
 #include "halley/audio/vorbis_dec.h"
 
 struct OggVorbis_File;
