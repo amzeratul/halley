@@ -672,26 +672,6 @@ void Project::notifyAssetFilesModified(gsl::span<const Path> paths)
 	}
 }
 
-constexpr static const char* getDLLExtension()
-{
-#if defined (_WIN32)
-	return ".dll";
-#elif defined(__APPLE__)
-	return ".dylib";
-#else
-	return ".so";
-#endif	
-}
-
-constexpr static const char* getExecutableExtension()
-{
-#if defined (_WIN32)
-	return ".exe";
-#else
-	return "";
-#endif	
-}
-
 Path Project::getDLLPath() const
 {
 	const auto& binName = getProperties().getBinName();

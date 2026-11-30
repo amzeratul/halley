@@ -51,17 +51,6 @@ const Vector<String>& ProjectLoader::getKnownPlatforms() const
 	return knownPlatforms;
 }
 
-static String getDLLExtension()
-{
-#if defined (_WIN32)
-	return ".dll";
-#elif defined(__APPLE__)
-	return ".dylib";
-#else
-	return ".so";
-#endif	
-}
-
 void ProjectLoader::loadPlugins()
 {
 	knownPlatforms.clear();

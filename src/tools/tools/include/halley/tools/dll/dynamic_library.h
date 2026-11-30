@@ -65,4 +65,25 @@ namespace Halley
 		void flushLoaded() const;
 		std::string getTempPath() const;
 	};
+
+	constexpr inline std::string_view getDLLExtension()
+	{
+	#if defined (_WIN32)
+		return ".dll";
+	#elif defined(__APPLE__)
+		return ".dylib";
+	#else
+		return ".so";
+	#endif	
+	}
+
+	constexpr inline std::string_view getExecutableExtension()
+	{
+	#if defined (_WIN32)
+		return ".exe";
+	#else
+		return "";
+	#endif	
+	}
+
 }
