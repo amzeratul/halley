@@ -19,6 +19,8 @@
 
 \*****************************************************************/
 
+#undef NOGDI
+
 #include "halley/file_formats/image.h"
 #include "halley/text/string_converter.h"
 #include "halley/support/logger.h"
@@ -28,6 +30,7 @@
 #pragma warning(disable: 6387)
 #include "os_win32.h"
 
+#define WIN32_LEAN_AND_MEAN
 #include <thread>
 #include <chrono>
 #include <iostream>

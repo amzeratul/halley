@@ -1009,6 +1009,12 @@ assign_source_group(${SOURCES})
 assign_source_group(${HEADERS})
 
 add_library (halley-engine ${SOURCES} ${HEADERS})
+
+if (WIN32)
+    # GDI clashes with Halley::Polygon; os_win32.cpp needs it
+    target_compile_definitions(halley-engine PRIVATE NOGDI)
+    set_source_files_properties("src/os/os_win32.cpp" PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+endif()
 target_link_libraries(halley-engine halley-contrib  ${OPENSSL_SSL_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY})
 
 add_definitions(-DDONT_INCLUDE_HALLEY_HPP)
