@@ -226,6 +226,7 @@ target_link_libraries (halley-tools
     halley-engine
     ${FREETYPE_LIBRARIES}
     ${CMAKE_DL_LIBS}
+    ${ShaderConductor_LIBRARY}
     )
 
 if (WIN32)
