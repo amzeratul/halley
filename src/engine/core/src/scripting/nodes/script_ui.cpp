@@ -55,7 +55,12 @@ IScriptNodeType::Result ScriptUIModal::doUpdate(ScriptEnvironment& environment, 
 {
 	if (!data.ui) {
 		const String ui = node.getSettings()["ui"].asString("");
-		data.ui = environment.createModalUI(ui, readDataPin(environment, node, 2));
+		try {
+			data.ui = environment.createModalUI(ui, readDataPin(environment, node, 2));
+		} catch (const std::exception& e) {
+			Logger::logException(e);
+			return Result(ScriptNodeExecutionState::Done);
+		}
 	}
 	data.result = data.ui->getResultValue();
 	if (data.ui->isAlive()) {
