@@ -160,6 +160,12 @@ namespace Halley {
 				feedBytes(gsl::as_bytes(gsl::span<const char>(string.data(), string.size())));
 			}
 
+			template<typename T, std::enable_if_t<is_span_v<T>, int> = 0>
+			void feed(const T& data)
+			{
+				feedBytes(gsl::as_bytes(data));
+			}
+
 			template<typename T, std::enable_if_t<std::is_trivially_copyable_v<T> && !is_span_v<T>, int> = 0>
 			void feed(const T& data)
 			{
