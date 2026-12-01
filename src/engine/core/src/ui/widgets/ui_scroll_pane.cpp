@@ -266,7 +266,11 @@ void UIScrollPane::onMouseWheel(const UIEvent& event)
 		const auto delta = baseScroll * Vector2f(scrollHorizontal ? 1.0f : 0.0f, scrollVertical ? -1.0f : 0.0f);
 
 		if (delta.squaredLength() > 0.00001f) {
-			scrollBy(delta);
+			if (alwaysSmooth) {
+				targetScrollTo = targetScrollTo.value_or(scrollPos) + delta;
+			} else {
+				scrollBy(delta);
+			}
 		}
 	}
 }
