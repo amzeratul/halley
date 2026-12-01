@@ -776,7 +776,7 @@ std::shared_ptr<UIWidget> UIFactory::makeLabel(const ConfigNode& entryNode)
 		if (node["marquee"].getType() == ConfigNodeType::Bool) {
 			label->setMarquee(node["marquee"].asBool() ? std::optional<float>(10.0f) : std::nullopt);
 		} else {
-			label->setMarquee(node["marquee"].asFloat());
+			label->setMarquee(node["marquee"].asFloat(), node["verticalMarquee"].asBool(false));
 		}
 	}
 	if (node.hasKey("colour")) {
@@ -825,6 +825,7 @@ UIFactoryWidgetProperties UIFactory::getLabelProperties() const
 	result.entries.emplace_back("Max Height", "maxHeight", "std::optional<float>", "");
 	result.entries.emplace_back("Alignment", "alignment", "std::optional<float>", "", ConfigNode::MapType{ { "granularity", ConfigNode(0.5f) } });
 	result.entries.emplace_back("Marquee", "marquee", "std::optional<float>", "");
+	result.entries.emplace_back("Vertical Marquee", "verticalMarquee", "bool", "false");
 	result.entries.emplace_back("Word Wrap", "wordWrapped", "bool", "false");
 	result.entries.emplace_back("Flow Layout", "flowLayout", "bool", "false");
 	result.entries.emplace_back("Font", "font", "std::optional<Halley::ResourceReference<Halley::Font>>", "");

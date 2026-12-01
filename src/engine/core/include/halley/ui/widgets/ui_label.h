@@ -27,7 +27,7 @@ namespace Halley {
 		void setWordWrapped(bool wrapped);
 		bool isWordWrapped() const;
 		bool isClipped() const;
-		void setMarquee(std::optional<float> marqueeSpeed);
+		void setMarquee(std::optional<float> marqueeSpeed, bool vertical = false);
 		void setFlowLayout(bool flow);
 
 		void setAlignment(float alignment);
@@ -82,12 +82,13 @@ namespace Halley {
 
 		bool needsMinSize = true;
 		bool testMaxWidth = false;
+		bool verticalMarquee = false;
 
 		Time marqueeIdle = 0;
 		std::optional<float> marqueeSpeed;
 		int marqueeDirection = -1;
 		float marqueePos = 0;
-		float unclippedWidth;
+		Vector2f unclippedSize;
 		float lastCellWidth;
 
 		std::optional<Rect4f> worldClip;

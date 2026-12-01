@@ -68,7 +68,8 @@ void UILabel::update(Time t, bool moved)
 		updateText(false);
 	}
 	if (moved || marqueeSpeed) {
-		renderer.setPosition(getPosition() + Vector2f(renderer.getAlignment() * textExtents.x - marqueePos, 0.0f) - textBounds.getTopLeft());
+		const auto marqueeOffset = marqueePos * (verticalMarquee ? Vector2f(0.0f, 1.0f) : Vector2f(1.0f, 0.0f));
+		renderer.setPosition(getPosition() + Vector2f(renderer.getAlignment() * textExtents.x, 0.0f) - marqueeOffset - textBounds.getTopLeft());
 	}
 }
 
@@ -84,15 +85,17 @@ void UILabel::setFontSize(float size)
 	needsMinSize = true;
 }
 
-void UILabel::setMarquee(std::optional<float> speed)
+void UILabel::setMarquee(std::optional<float> speed, bool vertical)
 {
-	marqueeSpeed = speed;
-	if (marqueeSpeed) {
-		wordWrapped = false;
-	} else {
-		marqueePos = 0;
-		marqueeIdle = 0;
-		marqueeDirection = -1;
+	if (speed != marqueeSpeed || vertical != verticalMarquee) {
+		marqueeSpeed = speed;
+		verticalMarquee = vertical;
+		if (!marqueeSpeed) {
+			marqueePos = 0;
+			marqueeIdle = 0;
+			marqueeDirection = -1;
+		}
+		updateText(false);
 	}
 }
 
@@ -105,22 +108,26 @@ void UILabel::updateMinSize()
 
 	needsClipX = needsClipY = false;
 	auto curExtents = renderer.getExtents();
-	unclippedWidth = curExtents.x;
+	unclippedSize = curExtents;
 	if (curExtents.x > effectiveMaxWidth) {
-		if (wordWrapped || flowLayout) {
+		if (isWordWrapped() || flowLayout) {
 			renderer.setText(renderer.split(effectiveMaxWidth));
 			curExtents = renderer.getExtents();
-			unclippedWidth = curExtents.x;
+			unclippedSize = curExtents;
 			needsClipX = curExtents.x > effectiveMaxWidth;
 		} else {
-			unclippedWidth = curExtents.x;
+			unclippedSize = curExtents;
 			curExtents.x = effectiveMaxWidth;
 			needsClipX = true;
 		}
 	}
 	if (curExtents.y > maxHeight.value_or(std::numeric_limits<float>::max())) {
-		float maxLines = std::floor(maxHeight.value_or(std::numeric_limits<float>::max()) / renderer.getLineHeight());
-		curExtents.y = maxLines * renderer.getLineHeight();
+	    if (marqueeSpeed && verticalMarquee) {
+	        curExtents.y = *maxHeight;
+	    } else {
+	        const float maxLines = std::floor(*maxHeight / renderer.getLineHeight());
+	        curExtents.y = maxLines * renderer.getLineHeight();
+	    }
 		needsClipY = true;
 	}
 
@@ -148,13 +155,18 @@ void UILabel::updateText(bool allowReplay) {
 
 void UILabel::updateMarquee(Time t)
 {
-	if (needsClipX) {
+	if (verticalMarquee ? needsClipY : needsClipX) {
 		if (marqueeIdle > 0) {
 			marqueeIdle -= t;
 			return;
 		}
 		const float speed = *marqueeSpeed;
-		const float maxMarquee = unclippedWidth - maxWidth.value_or(std::numeric_limits<float>::max());
+
+		const int axis = verticalMarquee ? 1 : 0;
+		//const float maxSize = verticalMarquee ? maxHeight.value_or(std::numeric_limits<float>::max()) : maxWidth.value_or(std::numeric_limits<float>::max());
+		//const float maxMarquee = unclippedSize[axis] - maxSize;
+		const float maxMarquee = unclippedSize[axis] - textExtents[axis];
+
 		marqueePos += float(marqueeDirection) * float(t) * speed;
 		if (marqueePos < 0 || marqueePos > maxMarquee) {
 			marqueePos = clamp(marqueePos, 0.0f, maxMarquee);
@@ -232,7 +244,7 @@ void UILabel::setMaxWidth(std::optional<float> m)
 	if (maxWidth != m) {
 		maxWidth = m;
 		needsMinSize = true;
-		updateText();
+		updateText(false);
 	}
 }
 
@@ -241,7 +253,7 @@ void UILabel::setMaxHeight(std::optional<float> m)
 	if (maxHeight != m) {
 		maxHeight = m;
 		needsMinSize = true;
-		updateText();
+		updateText(false);
 	}
 }
 
@@ -260,13 +272,13 @@ void UILabel::setWordWrapped(bool wrapped)
 	if (wordWrapped != wrapped) {
 		wordWrapped = wrapped;
 		needsMinSize = true;
-		updateText();
+		updateText(false);
 	}
 }
 
 bool UILabel::isWordWrapped() const
 {
-	return wordWrapped;
+	return wordWrapped && !(marqueeSpeed && !verticalMarquee);
 }
 
 bool UILabel::isClipped() const
@@ -277,7 +289,7 @@ bool UILabel::isClipped() const
 void UILabel::setFlowLayout(bool flow)
 {
 	flowLayout = flow;
-	updateText();
+	updateText(false);
 }
 
 void UILabel::setAlignment(float alignment)
