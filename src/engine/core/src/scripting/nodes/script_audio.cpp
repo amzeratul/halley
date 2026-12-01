@@ -17,6 +17,8 @@ Vector<IScriptNodeType::SettingType> ScriptAudioEvent::getSettingTypes() const
 		SettingType{ "event", "Halley::ResourceReference<Halley::AudioEvent>", Vector<String>{""} },
 		SettingType{ "destroyEvent", "Halley::ResourceReference<Halley::AudioEvent>", Vector<String>{""} },
 		SettingType{ "variables", "Halley::Vector<Halley::String>", Vector<String>{""} },
+		SettingType{ "networkScope", "Halley::AudioEventNetworkScope", Vector<String>{"auto"} },
+		SettingType{ "ignoreEmitter", "bool", Vector<String>{"false"} },
 	};
 }
 
@@ -45,6 +47,7 @@ std::pair<String, Vector<ColourOverride>> ScriptAudioEvent::getNodeDescription(c
 {
 	const auto& event = tryGetConnectedNodeName(node, graph, 3).value_or(node.getSettings()["event"].asString(""));
 	const auto& destroyEvent = tryGetConnectedNodeName(node, graph, 4).value_or(node.getSettings()["destroyEvent"].asString(""));
+	const auto scope = node.getSettings()["networkScope"].asEnum(AudioEventNetworkScope::Auto);
 
 	auto str = ColourStringBuilder(true);
 	str.append("Post audio event ");
@@ -55,6 +58,15 @@ std::pair<String, Vector<ColourOverride>> ScriptAudioEvent::getNodeDescription(c
 		str.append(", then post audio event ");
 		str.append(destroyEvent, settingColour);
 		str.append(" on destroy");
+	}
+	if (scope != AudioEventNetworkScope::Auto) {
+		str.append(", scope=");
+		str.append(toString(scope), settingColour);
+	}
+	if (node.getSettings()["ignoreEmitter"].asBool(false)) {
+		str.append(" (");
+		str.append("ignore emitter", settingColour);
+		str.append(")");
 	}
 	return str.moveResults();
 }
@@ -96,8 +108,14 @@ IScriptNodeType::Result ScriptAudioEvent::doUpdate(ScriptEnvironment& environmen
 	if (data.active) {
 		return Result(ScriptNodeExecutionState::Executing, time);
 	} else {
-		auto event = readDataPin(environment, node, 3).asString(node.getSettings()["event"].asString(""));
-		environment.postAudioEvent(event, entityId);
+		const auto& event = readDataPin(environment, node, 3).asString(node.getSettings()["event"].asString(""));
+
+		if (!event.isEmpty()) {
+			const auto& scope = node.getSettings()["networkScope"].asEnum(AudioEventNetworkScope::Auto);
+			AudioSystemPlayOptions options;
+			options.ignoreEmitter = node.getSettings()["ignoreEmitter"].asBool(false);
+			environment.postAudioEvent(event, entityId, options, scope);
+		}
 
 		if (variableNames.empty()) {
 			return Result(ScriptNodeExecutionState::Done);
@@ -112,6 +130,11 @@ void ScriptAudioEvent::doDestructor(ScriptEnvironment& environment, const Script
 {
 	data.active = false;
 	auto destroyEvent = readDataPin(environment, node, 4).asString(node.getSettings()["destroyEvent"].asString(""));
-	environment.postAudioEvent(destroyEvent, readEntityId(environment, node, 2));
+	if (!destroyEvent.isEmpty()) {
+		const auto& scope = node.getSettings()["networkScope"].asEnum(AudioEventNetworkScope::Auto);
+		AudioSystemPlayOptions options;
+		options.ignoreEmitter = node.getSettings()["ignoreEmitter"].asBool(false);
+		environment.postAudioEvent(destroyEvent, readEntityId(environment, node, 2), options, scope);
+	}
 }
 

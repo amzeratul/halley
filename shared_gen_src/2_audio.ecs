@@ -89,7 +89,9 @@ systemMessage:
   name: PlayNetworkSound
   members:
   - emitter: Halley::EntityId
+  - position: std::optional<Halley::WorldPosition>
   - event: Halley::String
+  - ignoreEmitter: bool
   destination: allClients
   serializable: true
   multicast: true
@@ -109,10 +111,11 @@ system:
     - InvisiblePartitionTag: exclude
   strategy: global
   systemMessages:
-  - PlayNetworkSound: receive
+  - PlayNetworkSound: send receive
   services:
   - DevService optional
   access:
   - api
   - world
+  - resources
 ...

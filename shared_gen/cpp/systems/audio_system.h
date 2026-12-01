@@ -1,4 +1,4 @@
-// Halley codegen version 154
+// Halley codegen version 155
 #pragma once
 
 #include <halley.hpp>
@@ -75,9 +75,17 @@ protected:
 	Halley::World& getWorld() const {
 		return doGetWorld();
 	}
+	Halley::Resources& getResources() const {
+		return doGetResources();
+	}
 	Halley::TempMemoryPool& getTempMemoryPool() const {
 		return doGetWorld().getUpdateMemoryPool();
 	}
+	size_t sendMessage(PlayNetworkSoundSystemMessage msg, std::function<void()> callback = {}, std::optional<Halley::SystemMessageDestination> dst = std::nullopt) {
+		Halley::String targetSystem = "";
+		return sendSystemMessageGeneric<decltype(msg), decltype(callback)>(std::move(msg), std::move(callback), targetSystem, dst);
+	}
+
 
 	DevService* tryGetDevService() const {
 		return devService;

@@ -83,13 +83,37 @@ namespace Halley {
 		virtual Vector<EntityId> findEntities(WorldPosition pos, float radius, int limit, const Vector<String>& tags, const Vector<String>& components, const std::function<float(EntityId, WorldPosition)>& getDistance) const = 0;
 		virtual void setFindEntitiesCallback(Callback callback) = 0;
 	};
+	
+	enum class AudioEventNetworkScope : uint8_t {
+		Local,
+		Remote,
+		All,
+		Auto
+	};
+
+	template <>
+	struct EnumNames<AudioEventNetworkScope> {
+		constexpr auto operator()() const {
+			return std::to_array({
+				"local",
+				"remote",
+				"all",
+				"auto"
+			});
+		}
+	};
+	
+	class AudioSystemPlayOptions {
+	public:
+		bool ignoreEmitter = false;
+	};
 
 	class IAudioSystemInterface : public ISystemInterface {
 	public:
 		virtual ~IAudioSystemInterface() override = default;
 
-        virtual void playAudio(const String& event, EntityId entityId) = 0;
-        virtual void playAudio(const String& event, WorldPosition position, std::optional<AudioRegionId> regionId) = 0;
+        virtual void playAudio(const String& event, EntityId entityId, AudioSystemPlayOptions options = {}, AudioEventNetworkScope scope = AudioEventNetworkScope::Local) = 0;
+        virtual void playAudio(const String& event, WorldPosition position, std::optional<AudioRegionId> regionId = std::nullopt, AudioSystemPlayOptions options = {}, AudioEventNetworkScope scope = AudioEventNetworkScope::Local) = 0;
 
 		virtual void setVariable(EntityId entityId, const String& variableName, float value) = 0;
 		virtual void setGlobalVariable(const String& variableName, float value) = 0;

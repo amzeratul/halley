@@ -53,33 +53,77 @@ public:
 
 	void onMessageReceived(const PlayNetworkSoundSystemMessage& msg) override
 	{
+		AudioSystemPlayOptions options;
+		options.ignoreEmitter = msg.ignoreEmitter;
 		if (msg.emitter.isValid()) {
-			playAudio(msg.event, msg.emitter);
+			doPlayAudio(msg.event, msg.emitter, options);
+		} else if (msg.position) {
+			doPlayAudio(msg.event, *msg.position, std::nullopt, options);
 		}
 	}
 
-	void playAudio(const String& eventId, EntityId entityId) override
+	AudioEventNetworkScope resolveScope(const String& eventId, AudioEventNetworkScope scope) const
 	{
-		if (const auto* source = sourceFamily.tryFind(entityId)) {
-			getAPI().audio->postEvent(eventId, source->audioSource.emitter);
-			return;
+		if (scope != AudioEventNetworkScope::Auto) {
+			return scope;
 		}
 
-		// Not a source
-		auto e = getWorld().tryGetEntity(entityId);
-		if (e.isValid()) {
-			if (const auto* transform2d = e.tryGetComponent<Transform2DComponent>(entityId)) {
-				auto pos = transform2d->getWorldPosition();
-				playAudio(eventId, pos, findRegion(pos));
+		if (const auto event = getResources().tryGet<AudioEvent>(eventId)) {
+			for (const auto& action : event->getActions()) {
+				if (action->getScope() == AudioEventScope::Global) {
+					return AudioEventNetworkScope::Local;
+				}
+			}
+			return AudioEventNetworkScope::All;
+		}
+
+		return AudioEventNetworkScope::Local;
+	}
+
+	void playAudio(const String& eventId, EntityId entityId, AudioSystemPlayOptions options, AudioEventNetworkScope scope) override
+	{
+		scope = resolveScope(eventId, scope);
+
+		if (scope == AudioEventNetworkScope::Local || scope == AudioEventNetworkScope::All) {
+			doPlayAudio(eventId, entityId, options);
+		}
+		if (scope == AudioEventNetworkScope::Remote || scope == AudioEventNetworkScope::All) {
+			sendMessage(PlayNetworkSoundSystemMessage(entityId, getPosition(entityId), eventId, options.ignoreEmitter), {}, SystemMessageDestination(SystemMessageDestinationType::RemoteClients));
+		}
+	}
+
+	void playAudio(const String& eventId, WorldPosition position, std::optional<AudioRegionId> regionId, AudioSystemPlayOptions options, AudioEventNetworkScope scope) override
+	{
+		scope = resolveScope(eventId, scope);
+
+		if (scope == AudioEventNetworkScope::Local || scope == AudioEventNetworkScope::All) {
+			doPlayAudio(eventId, position, regionId, options);
+		}
+		if (scope == AudioEventNetworkScope::Remote || scope == AudioEventNetworkScope::All) {
+			sendMessage(PlayNetworkSoundSystemMessage(EntityId(), position, eventId, options.ignoreEmitter), {}, SystemMessageDestination(SystemMessageDestinationType::RemoteClients));
+		}
+	}
+
+	void doPlayAudio(const String& eventId, EntityId entityId, AudioSystemPlayOptions options)
+	{
+		if (!options.ignoreEmitter) {
+			if (const auto* source = sourceFamily.tryFind(entityId)) {
+				getAPI().audio->postEvent(eventId, source->audioSource.emitter);
 				return;
 			}
+		}
+
+		// Not using an emitter
+		if (auto pos = getPosition(entityId)) {
+			doPlayAudio(eventId, *pos, findRegion(*pos), options);
+			return;
 		}
 
 		// Fallback
 		getAPI().audio->postEvent(eventId);
 	}
 
-	void playAudio(const String& event, WorldPosition position, std::optional<AudioRegionId> regionId) override
+	void doPlayAudio(const String& eventId, WorldPosition position, std::optional<AudioRegionId> regionId, AudioSystemPlayOptions options)
 	{
 		auto emitter = getAPI().audio->createEmitter(AudioPosition::makePositional(position.pos));
 		if (regionId) {
@@ -88,7 +132,7 @@ public:
 			emitter->setRegion(findRegion(position).value_or(0));
 		}
 		emitter->detach();
-		getAPI().audio->postEvent(event, emitter);
+		getAPI().audio->postEvent(eventId, emitter);
 	}
 
 	void setVariable(EntityId entityId, const String& variableName, float value) override
@@ -228,6 +272,17 @@ private:
 				//source.audioSource.event->markBackgroundLoaded();
 			}
 		}
+	}
+
+	std::optional<WorldPosition> getPosition(EntityId entityId)
+	{
+		auto e = getWorld().tryGetEntity(entityId);
+		if (e.isValid()) {
+			if (const auto* transform2d = e.tryGetComponent<Transform2DComponent>(entityId)) {
+				return transform2d->getWorldPosition();
+			}
+		}
+		return {};
 	}
 
 	void initConsoleCommands(DevService& devService)

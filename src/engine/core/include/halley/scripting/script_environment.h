@@ -95,7 +95,7 @@ namespace Halley {
         EntityId readOutputEntityId(const ScriptGraphNode& node, GraphPinId pinN);
 
     	void postAnimationEvent(const String& sequence, bool reverse, bool once, EntityId entityId);
-    	void postAudioEvent(const String& id, EntityId entityId);
+    	void postAudioEvent(const String& id, EntityId entityId, AudioSystemPlayOptions options, AudioEventNetworkScope scope);
 
         ScriptVariables& getVariables(ScriptVariableScope scope);
         const ScriptVariables& getVariables(ScriptVariableScope scope) const;
