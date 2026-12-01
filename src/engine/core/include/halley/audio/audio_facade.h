@@ -46,14 +46,14 @@ namespace Halley {
 		AudioRegionHandle createRegion(const String& name) override;
 		String getRegionName(AudioRegionId id) override;
 
-		AudioHandle postEvent(const String& name) override;
-	    AudioHandle postEvent(const String& name, AudioEmitterHandle emitter) override;
-		AudioHandle postEvent(std::shared_ptr<const AudioEvent> event) override;
-		AudioHandle postEvent(std::shared_ptr<const AudioEvent> event, AudioEmitterHandle emitter) override;
+		AudioHandle postEvent(const String& name, AudioEventOptions options = {}) override;
+	    AudioHandle postEvent(const String& name, AudioEmitterHandle emitter, AudioEventOptions options = {}) override;
+		AudioHandle postEvent(std::shared_ptr<const AudioEvent> event, AudioEventOptions options = {}) override;
+		AudioHandle postEvent(std::shared_ptr<const AudioEvent> event, AudioEmitterHandle emitter, AudioEventOptions options = {}) override;
 		AudioHandle play(std::shared_ptr<const IAudioClip> clip, AudioEmitterHandle emitter, float volume, bool loop, String busId, AudioFade fade) override;
 		AudioHandle play(std::shared_ptr<const AudioObject> audioObject, AudioEmitterHandle emitter, float volume, AudioFade fade) override;
 
-    	AudioHandle postEvent(const String& name, AudioPosition position) override;
+    	AudioHandle postEvent(const String& name, AudioPosition position, AudioEventOptions options = {}) override;
     	AudioHandle play(std::shared_ptr<const IAudioClip> clip, AudioPosition position, float volume, bool loop) override;
 		AudioHandle playMusic(const String& eventName, int track = 0, float fadeInTime = 0.0f) override;
 		AudioHandle getMusic(int track = 0) override;
@@ -127,8 +127,8 @@ namespace Halley {
 		//std::optional<std::thread::id> producerThreadId;
 		Mutex outboxMutex;
 
-		AudioHandle doPostEvent(std::shared_ptr<const AudioEvent> event, AudioEmitterId emitterId);
-		AudioHandle doPostEvent(const String& name, AudioEmitterId emitterId);
+		AudioHandle doPostEvent(std::shared_ptr<const AudioEvent> event, AudioEmitterId emitterId, AudioEventOptions options);
+		AudioHandle doPostEvent(const String& name, AudioEmitterId emitterId, AudioEventOptions options);
 
     	void doStartPlayback(int deviceNumber, bool createEngine);
 	    void run();

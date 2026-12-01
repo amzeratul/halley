@@ -106,15 +106,20 @@ String AudioEvent::toYAML() const
 	return YAMLConvert::generateYAML(result, options);
 }
 
-size_t AudioEvent::run(AudioEngine& engine, AudioEventId id, AudioEmitter& globalEmitter, AudioEmitter& objectEmitter) const
+size_t AudioEvent::run(AudioEngine& engine, AudioEventId id, AudioEmitter& globalEmitter, AudioEmitter& objectEmitter, const AudioEventOptions& options) const
 {
 	size_t nEmitters = 0;
 	for (const auto& a: actions) {
-		if (a->getScope() == AudioEventScope::Object && &globalEmitter == &objectEmitter) {
+		auto scope = a->getScope();
+		if (scope == AudioEventScope::ObjectIfRemote) {
+			scope = options.fromNetwork ? AudioEventScope::Object : AudioEventScope::Global;
+		}
+		
+		if (scope == AudioEventScope::Object && &globalEmitter == &objectEmitter) {
 			Logger::logWarning("AudioEvent " + getAssetId() + " is trying to play an object scope action, but no audio source was provided (missing AudioSourceComponent?).", true);
 		}
 
-		if (a->run(engine, id, a->getScope() == AudioEventScope::Object ? objectEmitter : globalEmitter)) {
+		if (a->run(engine, id, scope == AudioEventScope::Object ? objectEmitter : globalEmitter)) {
 			++nEmitters;
 		}
 	}

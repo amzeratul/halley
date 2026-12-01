@@ -43,7 +43,7 @@ namespace Halley {
 		void createRegion(AudioRegionId id, String name);
 		void destroyRegion(AudioRegionId id);
 
-	    void postEvent(AudioEventId id, const AudioEvent& event, AudioEmitterId emitterId);
+	    void postEvent(AudioEventId id, const AudioEvent& event, AudioEmitterId emitterId, AudioEventOptions options);
 	    void play(AudioEventId id, std::shared_ptr<const IAudioClip> clip, AudioEmitterId emitterId, float gain, bool loop, const String& busId, AudioFade fade);
 	    void play(AudioEventId id, std::shared_ptr<const AudioObject> object, AudioEmitterId emitterId, float gain, AudioFade fade);
 		

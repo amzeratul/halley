@@ -53,7 +53,7 @@ void AudioEngine::destroyRegion(AudioRegionId id)
 	regions.at(id)->markAsReadyToDestroy();
 }
 
-void AudioEngine::postEvent(AudioEventId id, const AudioEvent& event, AudioEmitterId emitterId)
+void AudioEngine::postEvent(AudioEventId id, const AudioEvent& event, AudioEmitterId emitterId, AudioEventOptions options)
 {
 	if (canLog(event.getAssetId())) {
 		Logger::log(*eventLogging, "AudioEvent posted: " + event.getAssetId());
@@ -65,7 +65,7 @@ void AudioEngine::postEvent(AudioEventId id, const AudioEvent& event, AudioEmitt
 		return;
 	}
 
-	const size_t nVoices = event.run(*this, id, *emitters.at(0), *iter->second);
+	const size_t nVoices = event.run(*this, id, *emitters.at(0), *iter->second, options);
 	if (nVoices == 0) {
 		finishedSounds.push_back(id);
 	}

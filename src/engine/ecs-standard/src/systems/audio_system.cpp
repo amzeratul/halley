@@ -56,9 +56,9 @@ public:
 		AudioSystemPlayOptions options;
 		options.ignoreEmitter = msg.ignoreEmitter;
 		if (msg.emitter.isValid()) {
-			doPlayAudio(msg.event, msg.emitter, options);
+			doPlayAudio(msg.event, msg.emitter, options, true);
 		} else if (msg.position) {
-			doPlayAudio(msg.event, *msg.position, std::nullopt, options);
+			doPlayAudio(msg.event, *msg.position, std::nullopt, options, true);
 		}
 	}
 
@@ -85,7 +85,7 @@ public:
 		scope = resolveScope(eventId, scope);
 
 		if (scope == AudioEventNetworkScope::Local || scope == AudioEventNetworkScope::All) {
-			doPlayAudio(eventId, entityId, options);
+			doPlayAudio(eventId, entityId, options, false);
 		}
 		if (scope == AudioEventNetworkScope::Remote || scope == AudioEventNetworkScope::All) {
 			sendMessage(PlayNetworkSoundSystemMessage(entityId, getPosition(entityId), eventId, options.ignoreEmitter), {}, SystemMessageDestination(SystemMessageDestinationType::RemoteClients));
@@ -97,34 +97,40 @@ public:
 		scope = resolveScope(eventId, scope);
 
 		if (scope == AudioEventNetworkScope::Local || scope == AudioEventNetworkScope::All) {
-			doPlayAudio(eventId, position, regionId, options);
+			doPlayAudio(eventId, position, regionId, options, false);
 		}
 		if (scope == AudioEventNetworkScope::Remote || scope == AudioEventNetworkScope::All) {
 			sendMessage(PlayNetworkSoundSystemMessage(EntityId(), position, eventId, options.ignoreEmitter), {}, SystemMessageDestination(SystemMessageDestinationType::RemoteClients));
 		}
 	}
 
-	void doPlayAudio(const String& eventId, EntityId entityId, AudioSystemPlayOptions options)
+	void doPlayAudio(const String& eventId, EntityId entityId, AudioSystemPlayOptions options, bool fromNetwork)
 	{
+		AudioEventOptions eventOptions;
+		eventOptions.fromNetwork = fromNetwork;
+
 		if (!options.ignoreEmitter) {
 			if (const auto* source = sourceFamily.tryFind(entityId)) {
-				getAPI().audio->postEvent(eventId, source->audioSource.emitter);
+				getAPI().audio->postEvent(eventId, source->audioSource.emitter, eventOptions);
 				return;
 			}
 		}
 
 		// Not using an emitter
 		if (auto pos = getPosition(entityId)) {
-			doPlayAudio(eventId, *pos, findRegion(*pos), options);
+			doPlayAudio(eventId, *pos, findRegion(*pos), options, fromNetwork);
 			return;
 		}
 
 		// Fallback
-		getAPI().audio->postEvent(eventId);
+		getAPI().audio->postEvent(eventId, eventOptions);
 	}
 
-	void doPlayAudio(const String& eventId, WorldPosition position, std::optional<AudioRegionId> regionId, AudioSystemPlayOptions options)
+	void doPlayAudio(const String& eventId, WorldPosition position, std::optional<AudioRegionId> regionId, AudioSystemPlayOptions options, bool fromNetwork)
 	{
+		AudioEventOptions eventOptions;
+		eventOptions.fromNetwork = fromNetwork;
+
 		auto emitter = getAPI().audio->createEmitter(AudioPosition::makePositional(position.pos));
 		if (regionId) {
 			emitter->setRegion(*regionId);
@@ -132,7 +138,7 @@ public:
 			emitter->setRegion(findRegion(position).value_or(0));
 		}
 		emitter->detach();
-		getAPI().audio->postEvent(eventId, emitter);
+		getAPI().audio->postEvent(eventId, emitter, eventOptions);
 	}
 
 	void setVariable(EntityId entityId, const String& variableName, float value) override

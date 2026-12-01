@@ -288,50 +288,50 @@ String AudioFacade::getRegionName(AudioRegionId id)
 	return "<Unknown>";
 }
 
-AudioHandle AudioFacade::postEvent(const String& name)
+AudioHandle AudioFacade::postEvent(const String& name, AudioEventOptions options)
 {
-	return doPostEvent(name, 0);
+	return doPostEvent(name, 0, options);
 }
 
-AudioHandle AudioFacade::postEvent(const String& name, AudioEmitterHandle emitter)
+AudioHandle AudioFacade::postEvent(const String& name, AudioEmitterHandle emitter, AudioEventOptions options)
 {
 	if (!emitter) {
 		Logger::logWarning("Cannot post event \"" + name + "\" to invalid emitter.");
 		return std::make_shared<AudioHandleImpl>(*this, curEventId++, 0);
 	}
-	return doPostEvent(name, emitter->getId());
+	return doPostEvent(name, emitter->getId(), options);
 }
 
-AudioHandle AudioFacade::postEvent(std::shared_ptr<const AudioEvent> event)
+AudioHandle AudioFacade::postEvent(std::shared_ptr<const AudioEvent> event, AudioEventOptions options)
 {
-	return doPostEvent(std::move(event), 0);
+	return doPostEvent(std::move(event), 0, options);
 }
 
-AudioHandle AudioFacade::postEvent(std::shared_ptr<const AudioEvent> event, AudioEmitterHandle emitter)
+AudioHandle AudioFacade::postEvent(std::shared_ptr<const AudioEvent> event, AudioEmitterHandle emitter, AudioEventOptions options)
 {
 	if (!emitter) {
 		Logger::logError("Cannot post event \"" + event->getAssetId() + "\" to invalid emitter.");
 		return std::make_shared<AudioHandleImpl>(*this, curEventId++, 0);
 	}
-	return doPostEvent(std::move(event), emitter->getId());
+	return doPostEvent(std::move(event), emitter->getId(), options);
 }
 
-AudioHandle AudioFacade::doPostEvent(std::shared_ptr<const AudioEvent> event, AudioEmitterId emitterId)
+AudioHandle AudioFacade::doPostEvent(std::shared_ptr<const AudioEvent> event, AudioEmitterId emitterId, AudioEventOptions options)
 {
 	const auto id = curEventId++;
 
-	enqueue([this, event = std::move(event), id, emitterId] {
-		engine->postEvent(id, *event, emitterId);
+	enqueue([this, event = std::move(event), id, emitterId, options] {
+		engine->postEvent(id, *event, emitterId, options);
 	});
 	playingSounds.push_back(id);
 
 	return std::make_shared<AudioHandleImpl>(*this, id, emitterId);
 }
 
-AudioHandle AudioFacade::doPostEvent(const String& name, AudioEmitterId emitterId)
+AudioHandle AudioFacade::doPostEvent(const String& name, AudioEmitterId emitterId, AudioEventOptions options)
 {
 	if (auto event = resources->tryGet<AudioEvent>(name)) {
-		return doPostEvent(std::move(event), emitterId);
+		return doPostEvent(std::move(event), emitterId, options);
 	} else {
 		Logger::logError("Unknown audio event: \"" + name + "\"");
 		const auto id = curEventId++;
@@ -375,7 +375,7 @@ AudioHandle AudioFacade::play(std::shared_ptr<const AudioObject> audioObject, Au
 	return std::make_shared<AudioHandleImpl>(*this, id, emitterId);
 }
 
-AudioHandle AudioFacade::postEvent(const String& name, AudioPosition position)
+AudioHandle AudioFacade::postEvent(const String& name, AudioPosition position, AudioEventOptions options)
 {
 	const auto id = curEventId++;
 	const auto emitterId = curEmitterId++;
@@ -384,7 +384,7 @@ AudioHandle AudioFacade::postEvent(const String& name, AudioPosition position)
 		const auto event = resources->get<AudioEvent>(name);
 		enqueue([=, this]() {
 			engine->createEmitter(emitterId, position, true);
-			engine->postEvent(id, *event, emitterId);
+			engine->postEvent(id, *event, emitterId, options);
 		});
 	} else {
 		Logger::logError("Unknown audio event: \"" + name + "\"");

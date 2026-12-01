@@ -54,7 +54,8 @@ namespace Halley
 
 	enum class AudioEventScope {
 		Global,
-		Object
+		Object,
+		ObjectIfRemote,
 	};
 	
 	template <>
@@ -62,7 +63,8 @@ namespace Halley
 		constexpr auto operator()() const {
 			return std::to_array({
 				"global",
-				"object"
+				"object",
+				"objectIfRemote"
 			});
 		}
 	};
@@ -78,7 +80,7 @@ namespace Halley
 		AudioEvent& operator=(const AudioEvent& other);
 		AudioEvent& operator=(AudioEvent&& other) = default;
 
-		size_t run(AudioEngine& engine, AudioEventId id, AudioEmitter& globalEmitter, AudioEmitter& objectEmitter) const;
+		size_t run(AudioEngine& engine, AudioEventId id, AudioEmitter& globalEmitter, AudioEmitter& objectEmitter, const AudioEventOptions& options) const;
 
 		const Vector<std::unique_ptr<AudioEventAction>>& getActions() const;
 		Vector<std::unique_ptr<AudioEventAction>>& getActions();

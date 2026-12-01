@@ -1,59 +1,182 @@
-widget: { class: widget }
-sizer: { type: vertical, gap: 4 }
+uuid: a65f923e-426d-463a-a144-a16443a2e30b
+sizer:
+  columnProportions: []
+  gap: 4
+  type: vertical
+widget:
+  class: widget
 children:
-- widget: { id: object, class: selectAsset, assetType: audioObject, size: [400, 20], allowEmpty: "[All]", displayErrorForEmpty: false }
-  fill: left
-- sizer: { type: horizontal }
-  children:
-  - widget: { class: label, text: "Fade: " }
-    fill: centre
-  - widget: { class: widget, id: fadeContainer }
-    children: []
-- widget: { class: widget, id: playOptions, active: false }
-  sizer: { type: vertical, gap: 4 }
-  children:
-  - sizer: { horizontal }
+  - uuid: ddc8ffd8-a049-4338-beb3-c744cd0ce834
+    widget:
+      allowEmpty: "[All]"
+      assetType: audioObject
+      class: selectAsset
+      displayErrorForEmpty: false
+      id: object
+      size: [400, 20]
+    fill: left
+  - uuid: 94b2eb35-b3e5-4e37-bb43-ce71c4a1fbef
+    sizer:
+      type: horizontal
     children:
-    - widget: { class: label, text: "Delay: " }
-      fill: centre
-    - widget: { id: delay, class: textInput, size: [50, 20], validator: numericPositive }
-    - widget: { class: label, text: " s" }
-  - sizer: { horizontal: }
+      - uuid: 3d43d868-8bf9-48c0-b9f0-cf6c1ccf0a0e
+        widget:
+          class: label
+          text: "Fade: "
+        fill: centre
+      - uuid: b7ddba7d-8b06-4251-af92-97905bfb7c5c
+        widget:
+          class: widget
+          id: fadeContainer
+        children: []
+  - uuid: 7d3cfb4b-e03f-4337-b84f-5bcd1466ef2b
+    sizer:
+      gap: 4
+      type: vertical
+    widget:
+      active: false
+      class: widget
+      id: playOptions
     children:
-    - widget: { class: label, text: "Gain: " }
-      fill: centre
-    - widget: { id: gainMin, class: textInput, size: [40, 20], validator: numericPositive }
-    - widget: { class: label, text: " ~ " }
-      fill: centre
-    - widget: { id: gainMax, class: textInput, size: [40, 20], validator: numericPositive }
-  - sizer: { horizontal: }
+      - uuid: 980424f7-0835-4099-91a2-10b33e5a5f5a
+        sizer:
+          {}
+        children:
+          - uuid: 940c4d4c-8dac-4b3c-b321-f03c056d953c
+            widget:
+              class: label
+              text: "Delay: "
+            fill: centre
+          - uuid: b7025ae2-6b86-468a-b0e0-75278a449793
+            widget:
+              class: textInput
+              id: delay
+              size: [50, 20]
+              validator: numericPositive
+          - uuid: a35f7146-ca10-43dd-afd2-a4c5761eed1b
+            widget:
+              class: label
+              text: " s"
+      - uuid: 159c6000-1d16-4bfa-aa1e-cae2698d6f62
+        sizer:
+          {}
+        children:
+          - uuid: 897b86f6-3c6f-40be-950c-6c677c5c9610
+            widget:
+              class: label
+              text: "Gain: "
+            fill: centre
+          - uuid: d9c157f7-84b9-417c-9d6f-1ede5b5670e7
+            widget:
+              class: textInput
+              id: gainMin
+              size: [40, 20]
+              validator: numericPositive
+          - uuid: 64fadfdc-d667-4f0a-a96d-b7c580ed2063
+            widget:
+              class: label
+              text: " ~ "
+            fill: centre
+          - uuid: be6005e3-b788-416f-ac9d-8c1b15bc83e4
+            widget:
+              class: textInput
+              id: gainMax
+              size: [40, 20]
+              validator: numericPositive
+      - uuid: 9e9a377d-3ae5-4ca9-b188-73a5dc945b41
+        sizer:
+          {}
+        children:
+          - uuid: c2acc4ea-0409-4628-ab8b-d71e8e5f1136
+            widget:
+              class: label
+              text: "Pitch: "
+            fill: centre
+          - uuid: ad64aa7b-6111-47ce-8b38-c5c7417fb45a
+            widget:
+              class: textInput
+              id: pitchMin
+              size: [40, 20]
+              validator: numericPositive
+          - uuid: 33bd1626-f346-498b-bc8d-4a9191a953ab
+            widget:
+              class: label
+              text: " ~ "
+            fill: centre
+          - uuid: 2196eb18-1ce5-43fb-8a72-d2ea1f7625f3
+            widget:
+              class: textInput
+              id: pitchMax
+              size: [40, 20]
+              validator: numericPositive
+      - uuid: f23cc0aa-82f2-45ba-80e3-8de6fdc93197
+        sizer:
+          {}
+        children:
+          - uuid: 6488d7a3-1001-4dea-af61-7312dcdbc99a
+            widget:
+              class: label
+              text: "Singleton: "
+            fill: centre
+          - uuid: 4d739561-6188-42c8-a8dd-d48ad763cc94
+            widget:
+              class: checkbox
+              id: singleton
+            fill: left
+  - uuid: 8b5576b6-18b5-4356-9ef0-d5ec753b4c4d
+    sizer:
+      type: horizontal
+    widget:
+      active: false
+      class: widget
+      id: volumeOptions
     children:
-    - widget: { class: label, text: "Pitch: " }
-      fill: centre
-    - widget: { id: pitchMin, class: textInput, size: [40, 20], validator: numericPositive }
-    - widget: { class: label, text: " ~ " }
-      fill: centre
-    - widget: { id: pitchMax, class: textInput, size: [40, 20], validator: numericPositive }
-  - sizer: { horizontal }
+      - uuid: f953fd75-5380-41f7-83ad-d1495ab0f752
+        widget:
+          class: label
+          text: "Gain: "
+        fill: centre
+      - uuid: 7fd61f4d-ca9c-426c-b8b3-50b0d9aa12ab
+        widget:
+          class: textInput
+          id: gain
+          size: [40, 20]
+          validator: numericPositive
+  - uuid: ef9f9057-44cf-48eb-b0ad-71d09e006c80
+    sizer:
+      type: horizontal
     children:
-    - widget: { class: label, text: "Singleton: " }
-      fill: centre
-    - widget: { id: singleton, class: checkbox }
-      fill: left
-- widget: { class: widget, id: volumeOptions, active: false }
-  sizer: { type: horizontal }
-  children:
-  - widget: { class: label, text: "Gain: " }
-    fill: centre
-  - widget: { id: gain, class: textInput, size: [40, 20], validator: numericPositive }
-- sizer: { type: horizontal }
-  children:
-  - widget: { class: label, text: "Scope: " }
-    fill: centre
-  - widget: { id: scope, class: dropdown, size: [150, 20], options: [{ id: object, text: Target Object }, { id: global, text: Global Singleton }] }
-- widget: { class: widget, id: resumeOptions, active: false }
-  sizer: { horizontal }
-  children:
-  - widget: { class: label, text: "Force: " }
-    fill: centre
-  - widget: { id: force, class: checkbox }
+      - uuid: 9ef6c0a1-6931-4807-b5c1-fe8fb8515eac
+        widget:
+          class: label
+          text: "Scope: "
+        fill: centre
+      - uuid: 286b56a1-9987-4c0c-bbbf-4c41e75fe438
+        widget:
+          class: dropdown
+          id: scope
+          options:
+            - id: object
+              text: Target Object
+            - id: global
+              text: Global Singleton
+            - id: objectIfRemote
+              text: Global if Local, Object if Remote
+          size: [150, 20]
+  - uuid: fa2f293a-7157-4252-b6cc-17f036835235
+    sizer:
+      {}
+    widget:
+      active: false
+      class: widget
+      id: resumeOptions
+    children:
+      - uuid: 097bde44-edb1-4264-a5c5-6fc79c1f3a86
+        widget:
+          class: label
+          text: "Force: "
+        fill: centre
+      - uuid: 6da7e8c0-7c29-4f91-8067-7c479f6f9ccb
+        widget:
+          class: checkbox
+          id: force
