@@ -347,7 +347,7 @@ void UIDropdown::open()
 		dropdownList->setInputButtons(inputButtons);
 		getRoot()->setFocus(dropdownList);
 
-		scrollPane = std::make_shared<UIScrollPane>(getId() + "_pane", Vector2f(0, height), UISizer(UISizerType::Vertical, 0), false, true, true);
+		scrollPane = std::make_shared<UIScrollPane>(getId() + "_pane", Vector2f(0, height), UISizer(UISizerType::Vertical, 0), false, true, 50.0f, true);
 		scrollPane->add(dropdownList);
 
 		auto scrollBar = std::make_shared<UIScrollBar>(getId() + "_vbar", UIScrollDirection::Vertical, style.getSubStyle("scrollbarStyle"));
