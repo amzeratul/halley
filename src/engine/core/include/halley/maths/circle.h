@@ -52,6 +52,11 @@ namespace Halley {
 			return (centre - point).squaredLength() <= r2;
 		}
 
+		[[nodiscard]] constexpr Vector2f getClosestPoint(Vector2f point) const
+		{
+            return centre + (point - centre).normalized() * radius;
+		}
+
     	[[nodiscard]] Circle expand(float radius) const;
         [[nodiscard]] Rect4f getAABB() const;
         [[nodiscard]] Vector2f project(Vector2f point) const;
