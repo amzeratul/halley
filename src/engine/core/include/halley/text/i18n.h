@@ -74,8 +74,9 @@ namespace Halley {
 		char getDecimalSeparator() const;
 
 		void checkForDuplicatedStrings(const Vector<String>& ignoredPrefixes = {}) const;
-		Vector<uint32_t> getCodepointsUsedBy(const I18NLanguage& language) const;
+		Vector<uint32_t> getCodepointsUsedBy(const I18NLanguage& language, const HashSet<char32_t>& ignoreCharacters = {}) const;
 		void checkForCodepointsInFonts(gsl::span<const std::shared_ptr<const Font>> fonts) const;
+		void checkForCodepointsInFonts(gsl::span<const std::shared_ptr<const Font>> fonts, gsl::span<const I18NLanguage> languages, const HashSet<char32_t>& ignoreCharacters = {}) const;
 
 		bool createStringOutputServer(const HalleyAPI& api, const String& host, int port);
 		StringOutputServer* tryGetStringOutputServer() const;

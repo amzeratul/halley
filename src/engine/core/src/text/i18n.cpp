@@ -437,14 +437,16 @@ void I18N::checkForDuplicatedStrings(const Vector<String>& ignoredPrefixes) cons
 	}
 }
 
-Vector<uint32_t> I18N::getCodepointsUsedBy(const I18NLanguage& language) const
+Vector<uint32_t> I18N::getCodepointsUsedBy(const I18NLanguage& language, const HashSet<char32_t>& ignoreCharacters) const
 {
 	std::set<uint32_t> characters;
 
 	if (const auto iter = strings.find(language); iter != strings.end()) {
 		for (const auto& [key, string]: iter->second.strings) {
 			for (auto c: string.getUTF32()) {
-				characters.insert(c);
+				if (!ignoreCharacters.contains(c)) {
+					characters.insert(c);
+				}
 			}
 		}
 	} else {
@@ -462,15 +464,19 @@ Vector<uint32_t> I18N::getCodepointsUsedBy(const I18NLanguage& language) const
 
 void I18N::checkForCodepointsInFonts(gsl::span<const std::shared_ptr<const Font>> fonts) const
 {
+	checkForCodepointsInFonts(fonts, getLanguagesAvailable(), {});
+}
+
+void I18N::checkForCodepointsInFonts(gsl::span<const std::shared_ptr<const Font>> fonts, gsl::span<const I18NLanguage> languages, const HashSet<char32_t>& ignoreCharacters) const
+{
 	HashMap<String, Vector<uint32_t>> codepointsPerLanguage;
-	for (auto& language: getLanguagesAvailable()) {
-		auto codepoints = getCodepointsUsedBy(language);
+	for (auto& language: languages) {
+		auto codepoints = getCodepointsUsedBy(language, ignoreCharacters);
 		Logger::logInfo("[" + language.getISOCode() + "] " + toString(codepoints.size()) + " unique codepoints");
 		codepointsPerLanguage[language.getISOCode()] = std::move(codepoints);
 	}
 
 	for (const auto& font: fonts) {
-
 		for (const auto& [language, codepoints]: codepointsPerLanguage) {
 			String missingList;
 			String missingDetails;
