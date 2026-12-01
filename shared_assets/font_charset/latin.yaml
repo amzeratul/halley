@@ -8,5 +8,8 @@
 - id: punctuation
   range: [0x2000, 0x205E]
 
+- id: punctuation2
+  list: —―“”‘’・ 
+
 - id: letterlikeSymbols
-  list: ℃℉№™ᵒ
+  list: ℃℉№™ᵒαε
