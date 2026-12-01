@@ -21,6 +21,7 @@ children:
       class: scrollBarPane
       id: scrollBarPane
       size: [0, 240]
+      smoothGoTo: true
     children:
       - uuid: 5d3fe2cd-643e-45e1-8954-8e0ff60390b8
         sizer:

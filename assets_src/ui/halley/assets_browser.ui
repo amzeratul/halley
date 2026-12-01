@@ -94,6 +94,7 @@ children:
                       scrollHorizontal: true
                       scrollVertical: true
                       size: [0, 50]
+                      smoothGoTo: true
                     children:
                       - uuid: 35fce438-0705-4053-8a90-f08477baf776
                         proportion: 1

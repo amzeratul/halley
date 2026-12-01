@@ -61,6 +61,7 @@ children:
       scrollHorizontal: true
       scrollVertical: true
       size: [625, 200]
+      smoothGoTo: true
       style: scrollbarHalley
     children:
       - uuid: 456c1df0-95e1-4db7-8f1b-df6394e719dd

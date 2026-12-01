@@ -1,18 +1,51 @@
-widget: { class: widget }
-sizer: { type: vertical }
+uuid: 0d326d53-e810-47e3-be20-c65f54cebc43
 proportion: 1
 border: [0, 0, 10, 0]
+sizer:
+  columnProportions: []
+  type: vertical
+widget:
+  class: widget
 children:
-- widget: { class: scrollBarPane, size: [350, 250], scrollHorizontal: true, scrollVertical: true }
-  proportion: 1
-  children:
-  - widget: { class: treeList, id: widgetsList, multiSelect: false, canDrag: true, singleClickAccept: false, singleRoot: true }
+  - uuid: 410f73c8-6331-4231-a668-098fa711f7b2
     proportion: 1
-- sizer: { type: horizontal }
-  children:
-  - widget: { class: button, id: addWidget, text: Add }
-    proportion: 1
-  - widget: { class: button, id: removeWidget, text: Remove }
-    proportion: 1
-  - widget: { class: button, id: replaceWidget, text: Replace }
-    proportion: 1
+    sizer:
+      columnProportions: []
+    widget:
+      class: scrollBarPane
+      scrollHorizontal: true
+      scrollVertical: true
+      size: [350, 250]
+      smoothGoTo: true
+    children:
+      - uuid: 8af83e32-63de-4bcc-8a54-f59e39abd1df
+        proportion: 1
+        widget:
+          canDrag: true
+          class: treeList
+          id: widgetsList
+          multiSelect: false
+          singleClickAccept: false
+          singleRoot: true
+  - uuid: dc1b5b5b-2255-41aa-874d-420008c29e7f
+    sizer:
+      type: horizontal
+    children:
+      - uuid: 1baf91b9-9b65-49f2-b0c3-21307f29c707
+        proportion: 1
+        widget:
+          class: button
+          id: addWidget
+          text: Add
+      - uuid: 2bc145f5-f21e-43da-b685-3ac1da9fb2ca
+        proportion: 1
+        widget:
+          class: button
+          id: removeWidget
+          text: Remove
+      - uuid: 2af6cc52-48ad-4cb5-a14c-010847e4fb2d
+        proportion: 1
+        widget:
+          class: button
+          id: replaceWidget
+          text: Replace

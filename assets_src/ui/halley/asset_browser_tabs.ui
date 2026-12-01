@@ -1,15 +1,34 @@
----
-widget: { class: widget }
-sizer: { type: vertical }
+uuid: 1cac5c6e-1f59-471a-9f8f-dfb039b62ff3
 proportion: 1
+sizer:
+  columnProportions: []
+  type: vertical
+widget:
+  class: widget
 children:
-- widget: { class: scrollBarPane, scrollHorizontal: true, scrollVertical: false, autoHide: true, size: [50, 10] }
-  proportion: 0
-  sizer: { type: vertical }
-  children:
-  - widget: { id: tabs, class: list, type: horizontal, style: tabs }
+  - uuid: c076d4f8-b6c4-4e72-80b4-76f20942acc3
+    proportion: 0
+    sizer:
+      columnProportions: []
+      type: vertical
+    widget:
+      autoHide: true
+      class: scrollBarPane
+      scrollHorizontal: true
+      scrollVertical: false
+      size: [50, 10]
+      smoothGoTo: true
+    children:
+      - uuid: 8e831beb-a309-4d03-a481-67740985535c
+        proportion: 1
+        widget:
+          class: list
+          id: tabs
+          style: tabs
+          type: horizontal
+  - uuid: 4950fe4e-8659-4dc8-8825-d7b816b13cb0
     proportion: 1
-- widget: { id: pages, class: pagedPane }
-  border: [-12, 0, 0, 0]
-  proportion: 1
-...
+    border: [-12, 0, 0, 0]
+    widget:
+      class: pagedPane
+      id: pages

@@ -1,17 +1,40 @@
----
-
-widget: { class: image, image: halley_ui/ui_window.png, innerBorder: [5, 5, 5, 5], colour: $ui_debugConsole }
-sizer: { type: vertical }
+uuid: 134c541d-727b-45fa-8cf3-8e6c57ac70d0
+sizer:
+  columnProportions: []
+  type: vertical
+widget:
+  class: image
+  colour: $ui_debugConsole
+  image: halley_ui/ui_window.png
+  innerBorder: [5, 5, 5, 5]
 children:
-- widget: { class: scrollBarPane, size: [40, 40], id: log, style: scrollbarHalley }
-  proportion: 1
-  sizer: { type: vertical }
-  children: []
-- sizer: { type: horizontal }
-  border: [0, 5, 0, 0]
-  children:
-  - widget: { id: input, class: textInput, size: [20, 20], clearOnSubmit: true, history: true }
+  - uuid: d1747b1c-7c35-4183-8494-8b2e32cd1623
     proportion: 1
-  - widget: { id: ok, class: button, text: "OK" }
-
-...
+    sizer:
+      columnProportions: []
+      type: vertical
+    widget:
+      class: scrollBarPane
+      id: log
+      size: [40, 40]
+      smoothGoTo: true
+      style: scrollbarHalley
+    children: []
+  - uuid: 2c9487f2-2302-4187-bcaf-af8de7f66445
+    border: [0, 5, 0, 0]
+    sizer:
+      type: horizontal
+    children:
+      - uuid: 0482e560-f284-4dcd-a030-cc5df531e73b
+        proportion: 1
+        widget:
+          class: textInput
+          clearOnSubmit: true
+          history: true
+          id: input
+          size: [20, 20]
+      - uuid: 4104fc1a-8fff-4bdd-bec1-bc83c91adfcb
+        widget:
+          class: button
+          id: ok
+          text: OK
