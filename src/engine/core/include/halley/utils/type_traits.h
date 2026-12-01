@@ -1,6 +1,7 @@
 #pragma once
 
 #include <type_traits>
+#include <gsl/span>
 
 namespace Halley
 {
@@ -31,5 +32,12 @@ namespace Halley
 	
 	template<template<class...> class Expr, class... Args>
 	constexpr bool is_detected_v = is_detected<Expr, Args...>::value;
+
+	template <typename T>
+	struct is_span : std::false_type{};
+	template <typename T, size_t Extent>
+	struct is_span<gsl::span<T, Extent>> : std::true_type{};
+	template <typename T>
+	constexpr bool is_span_v = is_span<T>::value;
 
 }
