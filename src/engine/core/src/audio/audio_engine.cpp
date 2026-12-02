@@ -854,7 +854,7 @@ bool AudioEngine::onVoiceLimitReached(PlayingObjectData& data, AudioObjectInstan
 void AudioEngine::PlayingObjectData::stop(size_t idx)
 {
 	if (playingVoices.size() > idx) {
-		playingVoices[idx]->stop({});
+		playingVoices[idx]->stop(playingVoices[idx]->isPlaying() ? AudioFade(0.05f) : AudioFade());
 		playingVoices.erase(playingVoices.begin() + idx);
 	}
 }

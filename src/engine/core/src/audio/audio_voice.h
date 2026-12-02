@@ -74,6 +74,7 @@ namespace Halley {
 		uint8_t nChannels = 0;
 		bool playing : 1;
 		bool done : 1;
+		bool waitingToApplyPauses : 1;
 		bool isFirstUpdate : 1;
 		bool suspended : 1;
 		bool resumingFromSuspension : 1;
@@ -112,5 +113,6 @@ namespace Halley {
 
 		void advancePlayback(size_t samples, bool outputting);
 		void onFadeEnd();
+		void applyPendingPauses();
 	};
 }

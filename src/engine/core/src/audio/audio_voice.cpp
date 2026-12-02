@@ -15,6 +15,7 @@ AudioVoice::AudioVoice(AudioEngine& engine, std::shared_ptr<AudioSource> src, fl
 	, bus(bus)
 	, playing(false)
 	, done(false)
+	, waitingToApplyPauses(false)
 	, isFirstUpdate(true)
 	, suspended(false)
 	, resumingFromSuspension(false)
@@ -72,6 +73,8 @@ void AudioVoice::play(AudioFade fade)
 
 void AudioVoice::stop(AudioFade fade)
 {
+	applyPendingPauses();
+
 	// Check if the fade would be complete before a delayed voice would even start playing
 	const float samplesToFade = (fade.getDelay() + fade.getLength()) * static_cast<float>(AudioConfig::sampleRate);
 
@@ -90,6 +93,8 @@ void AudioVoice::stop(AudioFade fade)
 
 void AudioVoice::pause(AudioFade fade)
 {
+	applyPendingPauses();
+
 	if (!paused && fade.hasFade()) {
 		++pendingPauses;
 		if (fadeEnd == FadeEndBehaviour::None) {
@@ -104,6 +109,8 @@ void AudioVoice::pause(AudioFade fade)
 
 void AudioVoice::resume(AudioFade fade, bool force)
 {
+	applyPendingPauses();
+
 	if (paused) {
 		paused = force ? 0 : paused - 1;
 		if (paused == 0) {
@@ -113,6 +120,9 @@ void AudioVoice::resume(AudioFade fade, bool force)
 					fader.startFade(fader.getCurrentValue(), 1, fade);
 					fadeEnd = FadeEndBehaviour::None;
 				}
+			} else {
+				fader.stopAndSetValue(1);
+				fadeEnd = FadeEndBehaviour::None;
 			}
 		}
 	} else {
@@ -216,6 +226,8 @@ size_t AudioVoice::getNumberOfChannels() const
 void AudioVoice::update(gsl::span<const AudioChannelData> channels, const AudioPosition& sourcePos, const AudioListenerData& listener, float busGain)
 {
 	HalleyAssertDev(playing);
+
+	applyPendingPauses();
 
 	if (!source) {
 		stop({});
@@ -385,14 +397,22 @@ void AudioVoice::onFadeEnd()
 {
 	switch (fadeEnd) {
 	case FadeEndBehaviour::Pause:
-		paused += pendingPauses;
-		pendingPauses = 0;
+		waitingToApplyPauses = true;
 		break;
 	case FadeEndBehaviour::Stop:
-		stop(AudioFade());
+		done = true;
 		break;
 	default:
 		break;
+	}
+}
+
+void AudioVoice::applyPendingPauses()
+{
+	if (waitingToApplyPauses) {
+		paused += pendingPauses;
+		pendingPauses = 0;
+		waitingToApplyPauses = false;
 	}
 }
 
