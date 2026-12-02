@@ -1,4 +1,4 @@
-// Halley codegen version 150
+// Halley codegen version 155
 #include <halley.hpp>
 using namespace Halley;
 
@@ -39,6 +39,7 @@ using namespace Halley;
 #include "system_messages/cancel_host_script_thread_system_message.h"
 #include "system_messages/network_peer_disconnect_system_message.h"
 #include "system_messages/network_entity_lock_system_message.h"
+#include "system_messages/refresh_enable_rules_system_message.h"
 
 // System factory functions
 System* halleyCreateAudioSystem();
@@ -111,7 +112,7 @@ public:
 	}
 	Vector<std::unique_ptr<SystemMessageReflector>> makeSystemMessageReflectors() override {
 		Vector<std::unique_ptr<SystemMessageReflector>> result;
-		result.reserve(8);
+		result.reserve(9);
 		result.push_back(std::make_unique<SystemMessageReflectorImpl<PlayNetworkAnimationSystemMessage>>());
 		result.push_back(std::make_unique<SystemMessageReflectorImpl<PlayNetworkSoundSystemMessage>>());
 		result.push_back(std::make_unique<SystemMessageReflectorImpl<TerminateScriptsWithTagSystemMessage>>());
@@ -120,6 +121,7 @@ public:
 		result.push_back(std::make_unique<SystemMessageReflectorImpl<CancelHostScriptThreadSystemMessage>>());
 		result.push_back(std::make_unique<SystemMessageReflectorImpl<NetworkPeerDisconnectSystemMessage>>());
 		result.push_back(std::make_unique<SystemMessageReflectorImpl<NetworkEntityLockSystemMessage>>());
+		result.push_back(std::make_unique<SystemMessageReflectorImpl<RefreshEnableRulesSystemMessage>>());
 		return result;
 	}
 };

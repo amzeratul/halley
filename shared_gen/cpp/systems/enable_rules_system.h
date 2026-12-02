@@ -1,15 +1,18 @@
-// Halley codegen version 149
+// Halley codegen version 155
 #pragma once
 
 #include <halley.hpp>
 
 #include "halley/entity/services/enable_rules_service.h"
 
+#include "system_messages/refresh_enable_rules_system_message.h"
 
 // Generated file; do not modify.
 template <typename T>
 class EnableRulesSystemBase : private Halley::System {
 public:
+	virtual void onMessageReceived(RefreshEnableRulesSystemMessage msg) = 0;
+
 	EnableRulesSystemBase()
 		: System({}, {})
 	{
@@ -43,5 +46,23 @@ private:
 		static_cast<T*>(this)->update(time);
 	}
 
+	void onSystemMessageReceived(const Halley::SystemMessageContext& context) override final {
+		switch (context.msgId) {
+		case RefreshEnableRulesSystemMessage::messageIndex: {
+		    auto& realMsg = reinterpret_cast<RefreshEnableRulesSystemMessage&>(*context.msg);
+		    Halley::VoidWrapper result;
+		    static_cast<T*>(this)->onMessageReceived(std::move(realMsg));
+		    context.setResult(result);
+		    break;
+		}
+		}
+	}
+	bool canHandleSystemMessage(int msgIndex, const Halley::String& targetSystem) const override final {
+		if (!targetSystem.isEmpty() && targetSystem != getName()) return false;
+		switch (msgIndex) {
+		case RefreshEnableRulesSystemMessage::messageIndex: return true;
+		}
+		return false;
+	}
 };
 

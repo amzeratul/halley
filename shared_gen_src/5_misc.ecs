@@ -22,14 +22,24 @@ component:
 
 ---
 
+systemMessage:
+  name: RefreshEnableRules
+  members:
+  - clearCache: bool
+  serializable: true
+
+---
+
 system:
-    name: EnableRules
-    families: []
-    strategy: global
-    services:
-    - EnableRulesService
-    access:
-    - world
+  name: EnableRules
+  families: []
+  strategy: global
+  services:
+  - EnableRulesService
+  access:
+  - world
+  systemMessages:
+  - RefreshEnableRules: receive
 
 ---
 

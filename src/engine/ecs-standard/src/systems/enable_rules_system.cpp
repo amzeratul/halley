@@ -33,6 +33,11 @@ public:
 			e.setEnabled(getEnableRulesService().evaluateEnableRules(enableRules));
 		}
 	}
+
+	void onMessageReceived(RefreshEnableRulesSystemMessage msg) override
+	{
+		refreshEnabled(msg.clearCache);
+	}
 };
 
 REGISTER_SYSTEM(EnableRulesSystem)
