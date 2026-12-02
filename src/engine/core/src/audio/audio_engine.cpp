@@ -835,6 +835,7 @@ bool AudioEngine::onVoiceLimitReached(PlayingObjectData& data, AudioObjectInstan
 			const float dist = data.playingVoices[i]->getDistance();
 			if (dist > bestDistance) {
 				bestIdx = i;
+				bestDistance = dist;
 			}
 		}
 
