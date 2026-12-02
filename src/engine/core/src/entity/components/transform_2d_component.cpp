@@ -194,19 +194,21 @@ float Transform2DComponent::getGlobalHeight() const
 int Transform2DComponent::getSubWorld() const
 {
 	if (subWorld) [[unlikely]] {
+		setCached(CachedIndices::SubWorld);
 		return subWorld.value();
-	} else {
-		// Default value, default to parent, or to zero if no parent
-		if (parentTransform) [[likely]] {
-			if (!isCached(CachedIndices::SubWorld)) [[unlikely]] {
-				setCached(CachedIndices::SubWorld);
-				cachedSubWorld = static_cast<int16_t>(parentTransform->getSubWorld());
-			}
-			return cachedSubWorld;
-		} else {
-			return 0;
-		}
 	}
+	
+	// Default value, default to parent, or to zero if no parent
+	if (parentTransform) [[likely]] {
+		if (!isCached(CachedIndices::SubWorld)) [[unlikely]] {
+			setCached(CachedIndices::SubWorld);
+			cachedSubWorld = static_cast<int16_t>(parentTransform->getSubWorld());
+		}
+		return cachedSubWorld;
+	}
+	
+	setCached(CachedIndices::SubWorld);
+	return 0;
 }
 
 void Transform2DComponent::setSubWorld(int world)
