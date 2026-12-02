@@ -4,7 +4,7 @@ using namespace Halley;
 
 class EnableRulesSystem final : public EnableRulesSystemBase<EnableRulesSystem>, IEnableRulesSystemInterface {
 public:
-	void init()
+	void preInit()
 	{
 		getWorld().setInterface<IEnableRulesSystemInterface>(this);
 	}
