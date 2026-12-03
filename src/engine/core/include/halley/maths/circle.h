@@ -34,6 +34,11 @@ namespace Halley {
 			return std::max((centre - point).length() - radius, 0.0f);
 		}
 
+        [[nodiscard]] constexpr float getSignedDistanceTo(Vector2f point) const
+        {
+			return (centre - point).length() - radius;
+		}
+
 		[[nodiscard]] constexpr float getDistanceTo(const Circle& circle) const
         {
 			return std::max((centre - circle.centre).length() - radius - circle.radius, 0.0f);

@@ -1491,6 +1491,15 @@ float Polygon::getDistanceTo(Vector2f point, float anisotropy) const
 	return (getClosestPoint(point, anisotropy) - point).length();
 }
 
+float Polygon::getSignedDistanceTo(Vector2f point, float anisotropy) const
+{
+	if (vertices.empty()) {
+		return std::numeric_limits<float>::max();
+	}
+	const float dist = (getClosestPoint(point, anisotropy) - point).length();
+	return dist * (isPointInside(point) ? -1.0f : 1.0f);
+}
+
 float Polygon::getDistanceTo(const Line& line) const
 {
 	const auto n = line.dir.orthoRight();

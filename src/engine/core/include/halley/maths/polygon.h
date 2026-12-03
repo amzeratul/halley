@@ -122,6 +122,7 @@ namespace Halley {
 		CollisionResult getCollisionWithSweepingEllipse(Vector2f circlePos, Vector2f radius, Vector2f moveDir, float moveLen) const;
 
 		float getDistanceTo(Vector2f point, float anisotropy = 1.0f) const;
+		float getSignedDistanceTo(Vector2f point, float anisotropy = 1.0f) const;
 		float getDistanceTo(const Line& line) const;
 		float getDistanceTo(const LineSegment& line) const;
 
