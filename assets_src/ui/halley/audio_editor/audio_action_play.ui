@@ -39,8 +39,7 @@ children:
       id: playOptions
     children:
       - uuid: 980424f7-0835-4099-91a2-10b33e5a5f5a
-        sizer:
-          {}
+        sizer: {}
         children:
           - uuid: 940c4d4c-8dac-4b3c-b321-f03c056d953c
             widget:
@@ -58,8 +57,7 @@ children:
               class: label
               text: " s"
       - uuid: 159c6000-1d16-4bfa-aa1e-cae2698d6f62
-        sizer:
-          {}
+        sizer: {}
         children:
           - uuid: 897b86f6-3c6f-40be-950c-6c677c5c9610
             widget:
@@ -84,8 +82,7 @@ children:
               size: [40, 20]
               validator: numericPositive
       - uuid: 9e9a377d-3ae5-4ca9-b188-73a5dc945b41
-        sizer:
-          {}
+        sizer: {}
         children:
           - uuid: c2acc4ea-0409-4628-ab8b-d71e8e5f1136
             widget:
@@ -110,8 +107,7 @@ children:
               size: [40, 20]
               validator: numericPositive
       - uuid: f23cc0aa-82f2-45ba-80e3-8de6fdc93197
-        sizer:
-          {}
+        sizer: {}
         children:
           - uuid: 6488d7a3-1001-4dea-af61-7312dcdbc99a
             widget:
@@ -162,10 +158,9 @@ children:
               text: Global Singleton
             - id: objectIfRemote
               text: Global if Local, Object if Remote
-          size: [150, 20]
+          size: !float2 [250, 20]
   - uuid: fa2f293a-7157-4252-b6cc-17f036835235
-    sizer:
-      {}
+    sizer: {}
     widget:
       active: false
       class: widget
