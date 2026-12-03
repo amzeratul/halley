@@ -59,6 +59,15 @@ void UIScrollPane::setClipSize(Vector2f clipSize)
 
 void UIScrollPane::scrollTo(Vector2f position)
 {
+	doScrollTo(position, true);
+}
+
+void UIScrollPane::doScrollTo(Vector2f position, bool resetSmooth)
+{
+	if (resetSmooth) {
+		targetScrollTo = {};
+	}
+
 	const auto target = clampScrollPos(position);
 	const auto old = scrollPos;
 
@@ -113,15 +122,15 @@ void UIScrollPane::update(Time t, bool moved)
 		const auto speed = std::max(scrollSpeed, dist / 0.1f);
 
 		if (dist < 1) {
-			scrollTo(p1);
+			doScrollTo(p1);
 			targetScrollTo = {};
 		} else {
 			const auto p = lerp(p0, p1, clamp(static_cast<float>(speed * t) / dist, 0.0f, 1.0f));
 			if ((p - p1).length() < 1) {
-				scrollTo(p1);
+				doScrollTo(p1);
 				targetScrollTo = {};
 			} else {
-				scrollTo(p);
+				doScrollTo(p);
 			}
 		}
 	}
@@ -216,8 +225,12 @@ void UIScrollPane::refresh(bool force)
 	}
 	contentsSize = UIWidget::getLayoutMinimumSize(false);
 
+	if (targetScrollTo) {
+		targetScrollTo = clampScrollPos(*targetScrollTo);
+	}
+
 	setMouseClip(getRect(), force);
-	scrollTo(getScrollPosition());
+	doScrollTo(getScrollPosition());
 }
 
 void UIScrollPane::drawChildren(UIPainter& painter) const
@@ -266,8 +279,8 @@ void UIScrollPane::onMouseWheel(const UIEvent& event)
 		const auto delta = baseScroll * Vector2f(scrollHorizontal ? 1.0f : 0.0f, scrollVertical ? -1.0f : 0.0f);
 
 		if (delta.squaredLength() > 0.00001f) {
-			if (false && alwaysSmooth) {
-				targetScrollTo = targetScrollTo.value_or(scrollPos) + delta;
+			if (alwaysSmooth) {
+				targetScrollTo = clampScrollPos(targetScrollTo.value_or(scrollPos) + delta);
 			} else {
 				scrollBy(delta);
 			}

@@ -81,6 +81,8 @@ namespace Halley {
 		Time lastDeltaT = 0;
 		Vector2f marqueePhase;
 
+		void doScrollTo(Vector2f position, bool resetSmooth = false);
+
 		void onMouseWheel(const UIEvent& event);
 		Vector2f getBasePosition(const String& widgetId);
 		Vector2f clampScrollPos(Vector2f pos) const;
