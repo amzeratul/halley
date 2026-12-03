@@ -6,6 +6,8 @@
 #include "render_graph_pin_type.h"
 #include "halley/graphics/texture_descriptor.h"
 #include "halley/graphics/sprite/sprite.h"
+#include "halley/concurrency/mutex.h"
+#include "halley/data_structures/hash_map.h"
 
 namespace Halley {
 	class RenderGraphDefinition;
@@ -63,6 +65,7 @@ namespace Halley {
 		void notifyImage(const String& nodeId) const;
 
 		std::shared_ptr<Texture> getOutputTexture(const String& id);
+		std::shared_ptr<Texture> getOutputTextureRenderThread(const String& id);
 		void setRenderSize(const String& id, const Vector2i& size);
 		void setRenderEnabled(const String& id, bool enabled);
 		void setBypass(const String& id, bool bypass);
@@ -130,11 +133,20 @@ namespace Halley {
 		std::shared_ptr<const RenderGraphDefinition> graphDefinition;
 		int lastDefinitionVersion = 0;
 
+		HashMap<String, Vector2i> userNodeSizes;
+		
+		Mutex mutex;
+		HashMap<String, std::shared_ptr<Texture>> outputTextures;
+		HashSet<String> requestedThisFrame;
+
 		void addNode(GraphNodeId id, std::unique_ptr<RenderGraphNode> node);
 		RenderGraphNode* getNode(GraphNodeId id);
 		RenderGraphNode* tryGetNode(const String& id);
 
 		void loadDefinition(std::shared_ptr<const RenderGraphDefinition> definition);
+
+		void processUpdateRequests();
+		void pushRenderResults();
 	};
 
 

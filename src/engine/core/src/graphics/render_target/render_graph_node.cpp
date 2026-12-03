@@ -72,6 +72,7 @@ RenderGraphNode::RenderGraphNode(const RenderGraphNodeDefinition& definition)
 	} else if (method == RenderGraphMethod::RenderToTexture) {
 		currentSize = pars["renderSize"].asVector2i();
 		enabledOnDemand = pars["enableOnDemand"].asBool(false);
+		enabled = !enabledOnDemand;
 	}
 }
 

@@ -74,13 +74,17 @@ void RenderGraph::update()
 	}
 }
 
-void RenderGraph::addNode(GraphNodeId id, std::unique_ptr<RenderGraphNode> node)
+void RenderGraph::addNode(GraphNodeId id, std::unique_ptr<RenderGraphNode> srcNode)
 {
 	if (nodeMap.find(id) != nodeMap.end()) {
 		throw Exception("Duplicate id \"" + toString(int(id)) + "\" in RenderGraph.", HalleyExceptions::Graphics);
 	}
 	
-	nodes.emplace_back(std::move(node));
+	auto& node = nodes.emplace_back(std::move(srcNode));
+	if (const auto iter = userNodeSizes.find(node->id); iter != userNodeSizes.end()) {
+		node->currentSize = iter->second;
+	}
+
 	nodeMap[id] = nodes.back().get();
 }
 
@@ -108,6 +112,7 @@ void RenderGraph::render(const RenderContext& rc, VideoAPI& video, std::optional
 	}
 
 	update();
+	processUpdateRequests();
 
 	for (auto& node: nodes) {
 		node->startRender();
@@ -145,6 +150,34 @@ void RenderGraph::render(const RenderContext& rc, VideoAPI& video, std::optional
 	{
 		painter.flush();
 	});
+
+	pushRenderResults();
+}
+
+void RenderGraph::processUpdateRequests()
+{
+	auto lock = UniqueLock(mutex);
+	for (auto& requested: requestedThisFrame) {
+		auto targetNode = tryGetNode(requested);
+		if (targetNode && targetNode->enabledOnDemand) {
+			targetNode->enabled = true;
+			targetNode->framesSinceDemanded = 0;
+		}
+	}
+	requestedThisFrame.clear();
+}
+
+void RenderGraph::pushRenderResults()
+{
+	auto lock = UniqueLock(mutex);
+	outputTextures.clear();
+	for (auto& node: nodes) {
+		if (!node->id.isEmpty() && node->method == RenderGraphMethod::RenderToTexture && !node->inputPins.empty()) {
+			if (const auto& tex = node->inputPins[0].texture) {
+				outputTextures[node->id] = tex;
+			}
+		}
+	}
 }
 
 void RenderGraph::clearCameras()
@@ -319,7 +352,16 @@ void RenderGraph::notifyImage(const String& nodeId) const
 
 std::shared_ptr<Texture> RenderGraph::getOutputTexture(const String& id)
 {
-	// TODO: fix race condition here? This is called from update thread
+	auto lock = UniqueLock(mutex);
+	requestedThisFrame.insert(id);
+	if (const auto iter = outputTextures.find(id); iter != outputTextures.end()) {
+		return iter->second;
+	}
+	return {};
+}
+
+std::shared_ptr<Texture> RenderGraph::getOutputTextureRenderThread(const String& id)
+{
 	auto* targetNode = tryGetNode(id);
 	if (!targetNode) {
 		return nullptr;
@@ -330,7 +372,7 @@ std::shared_ptr<Texture> RenderGraph::getOutputTexture(const String& id)
 		targetNode->framesSinceDemanded = 0;
 	}
 
-	const auto& pin = targetNode->getInputPins()[0];
+	const auto& pin = targetNode->getInputPins().at(0);
 	return pin.texture;
 }
 
@@ -346,6 +388,8 @@ void RenderGraph::setRenderSize(const String& id, const Vector2i& size)
 		targetNode->currentSize = size;
 		targetNode->renderTarget.reset();
 	}
+
+	userNodeSizes[id] = size;
 }
 
 void RenderGraph::setRenderEnabled(const String& id, bool enabled)
