@@ -39,7 +39,9 @@ public:
 	void onEntitiesReloaded(Span<SourceFamily*> es)
 	{
 		for (auto& e: es) {
-			initSource(*e);
+			if (!e->audioSource.emitter) {
+				initSource(*e);
+			}
 		}
 	}
 
