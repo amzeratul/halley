@@ -4,6 +4,7 @@
 #include "ui_event.h"
 #include "ui_parent.h"
 #include "ui_input.h"
+#include "halley/input/input_device.h"
 
 namespace Halley {
 	class StringOutputServer;
@@ -189,6 +190,7 @@ namespace Halley {
 
 		std::shared_ptr<UIToolTip> toolTip;
 		UIInputType lastInputType = UIInputType::Keyboard;
+		JoystickType defaultControllerType = JoystickType::Generic;
 
 		Vector<std::shared_ptr<UIWidget>> widgetsCache;
 

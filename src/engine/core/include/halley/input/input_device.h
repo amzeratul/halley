@@ -76,7 +76,8 @@ namespace Halley {
 		Playstation,
 		SwitchFull,
 		SwitchLeftJoycon,
-		SwitchRightJoycon
+		SwitchRightJoycon,
+		Steam
 	};
 
 	template <>
@@ -89,7 +90,8 @@ namespace Halley {
 				"playstation",
 				"switchFull",
 				"switchLeftJoycon",
-				"switchRightJoycon"
+				"switchRightJoycon",
+				"steam"
 			});
 		}
 	};

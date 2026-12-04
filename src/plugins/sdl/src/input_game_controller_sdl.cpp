@@ -4,6 +4,7 @@
 #include <SDL_gamecontroller.h>
 
 #include "halley/support/console.h"
+#include "halley/utils/algorithm.h"
 
 using namespace Halley;
 
@@ -17,9 +18,16 @@ InputGameControllerSDL::InputGameControllerSDL(int number)
 	idx = number;
 	name = String(SDL_GameControllerName(controller));
 	const auto type = SDL_GameControllerGetType(controller);
+	const auto vendor = SDL_GameControllerGetVendor(controller);
+	const auto product = SDL_GameControllerGetProduct(controller);
+
+	constexpr uint16_t vendorValve = 0x28DE;
+	constexpr auto steamControllers = std::to_array<uint16_t>({ 0x1205, 0x1102, 0x1142 });
 
 	// Category
-	if (type == SDL_CONTROLLER_TYPE_XBOX360 || type == SDL_CONTROLLER_TYPE_XBOXONE) {
+	if (vendor == vendorValve && std_ex::contains(steamControllers, product)) {
+		joystickType = JoystickType::Steam;
+	} else if (type == SDL_CONTROLLER_TYPE_XBOX360 || type == SDL_CONTROLLER_TYPE_XBOXONE) {
 		joystickType = JoystickType::Xbox;
 	} else if (type == SDL_CONTROLLER_TYPE_PS3 || type == SDL_CONTROLLER_TYPE_PS4 || type == SDL_CONTROLLER_TYPE_PS5) {
 		joystickType = JoystickType::Playstation;

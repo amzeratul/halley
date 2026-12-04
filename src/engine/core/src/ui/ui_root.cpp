@@ -228,6 +228,7 @@ UIRoot::UIRoot(const HalleyAPI& api, const I18N& i18n, Rect4f rect, std::shared_
 	, i18n(&i18n)
 	, dummyInput(std::make_shared<InputButtonBase>(4))
 	, mouseRemap([](Vector2f p) { return p; })
+	, defaultControllerType(api.platform ? api.platform->getDefaultJoystickType() : JoystickType::Generic)
 	, group(std::move(group))
 	, screenRemapOrigin(Vector2f())
 	, screenRemapScale(Vector2f(1, 1))
@@ -354,7 +355,7 @@ void UIRoot::updateWidgets(UIWidgetUpdateType type, Time t, UIInputType activeIn
 
 void UIRoot::update(Time t, UIInputType activeInputType, spInputDevice mouse, spInputDevice manual)
 {
-	auto joystickType = manual ? manual->getJoystickType() : JoystickType::Generic;
+	auto joystickType = manual ? manual->getJoystickType() : defaultControllerType;
 	bool first = true;
 	lastInputType = activeInputType;
 

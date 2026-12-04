@@ -278,6 +278,35 @@ std::string_view InputJoystick::getJoystickButtonName(JoystickType type, Joystic
 			"switch_b",
 		});
 		return buttons[static_cast<int>(position)];
+	} else if (type == JoystickType::Steam) {
+		auto buttons = std::to_array({
+			"steam_a",
+			"steam_b",
+			"steam_x",
+			"steam_y",
+			"steam_l1",
+			"steam_r1",
+			"steam_l2",
+			"steam_r2",
+			"steam_l3",
+			"steam_r3",
+			"steam_view",
+			"steam_menu",
+			"steam_dpad_up",
+			"steam_dpad_right",
+			"steam_dpad_down",
+			"steam_dpad_left",
+			"steam_steam",
+			"steam_quick_access",
+			"",
+			"steam_r4",
+			"steam_l4",
+			"steam_r5",
+			"steam_l5",
+			"steam_a",
+			"steam_b",
+		});
+		return buttons[static_cast<int>(position)];
 	}
 	return "";
 }
