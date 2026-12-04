@@ -320,8 +320,9 @@ void InputSDL::processGameControllerDeviceEvent(const SDL_ControllerDeviceEvent&
 
 void InputSDL::addJoystick(int idx)
 {
+	const auto deviceInstanceId = SDL_JoystickGetDeviceInstanceID(idx);
 	for (const auto& controller: sdlGameControllers) {
-		if (controller.second->getControllerIndex() == idx) {
+		if (controller.second->getId() == deviceInstanceId) {
 			Logger::logWarning("Controller already loaded");
 			return;
 		}

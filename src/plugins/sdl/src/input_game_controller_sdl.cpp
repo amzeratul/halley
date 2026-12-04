@@ -24,6 +24,9 @@ InputGameControllerSDL::InputGameControllerSDL(int number)
 	constexpr uint16_t vendorValve = 0x28DE;
 	constexpr auto steamControllers = std::to_array<uint16_t>({ 0x1205, 0x1102, 0x1142 });
 
+	// TODO: figure out how to get this to Steam API?
+	//SDL_GameControllerGetSteamHandle(controller);
+
 	// Category
 	if (vendor == vendorValve && std_ex::contains(steamControllers, product)) {
 		joystickType = JoystickType::Steam;
