@@ -124,7 +124,7 @@ ProjectLoader& HalleyEditor::getProjectLoader()
 
 double HalleyEditor::getTargetBackgroundFPS() const
 {
-	return 30.0;
+	return 0;
 }
 
 void HalleyEditor::updateEditor()
