@@ -6,11 +6,12 @@
 #include "halley/input/input_joystick.h"
 
 namespace Halley {
+	class PlatformAPI;
 
 	class InputGameControllerSDL final : public InputJoystick {
 		friend class InputSDL;
 	public:
-		InputGameControllerSDL(int number);
+		InputGameControllerSDL(int number, PlatformAPI* platformApi);
 		~InputGameControllerSDL();
 
 		void update(Time t) override;

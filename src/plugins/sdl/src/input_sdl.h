@@ -64,6 +64,8 @@ namespace Halley {
 
 		void setMouseRemapping(std::function<Vector2f(Vector2i)> remapFunction) override;
 
+		void setPlatformAPI(PlatformAPI& platformApi) override;
+
 	private:
 		void init() override;
 		void deInit() override;
@@ -94,6 +96,8 @@ namespace Halley {
 		std::function<Vector2f(Vector2i)> mouseRemap;
 
 		bool isMouseTrapped = false; // HACK can be removed once we update SDL
+
+		PlatformAPI* platformApi = nullptr;
 	};
 
 };

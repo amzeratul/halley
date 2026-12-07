@@ -3,12 +3,13 @@
 #include <SDL.h>
 #include <SDL_gamecontroller.h>
 
+#include "halley/api/platform_api.h"
 #include "halley/support/console.h"
 #include "halley/utils/algorithm.h"
 
 using namespace Halley;
 
-InputGameControllerSDL::InputGameControllerSDL(int number)
+InputGameControllerSDL::InputGameControllerSDL(int number, PlatformAPI* platformApi)
 {
 	controller = SDL_GameControllerOpen(number);
 	if (!controller) {
@@ -24,11 +25,17 @@ InputGameControllerSDL::InputGameControllerSDL(int number)
 	constexpr uint16_t vendorValve = 0x28DE;
 	constexpr auto steamControllers = std::to_array<uint16_t>({ 0x1205, 0x1102, 0x1142 });
 
-	// TODO: figure out how to get this to Steam API?
-	//SDL_GameControllerGetSteamHandle(controller);
+	std::optional<JoystickType> typeOverride;
+	if (platformApi) {
+		if (const auto handle = SDL_GameControllerGetSteamHandle(controller)) {
+			typeOverride = platformApi->getJoystickTypeOverride(handle);
+		}
+	}
 
 	// Category
-	if (vendor == vendorValve && std_ex::contains(steamControllers, product)) {
+	if (typeOverride) {
+		joystickType = *typeOverride;
+	} else if (vendor == vendorValve && std_ex::contains(steamControllers, product)) {
 		joystickType = JoystickType::Steam;
 	} else if (type == SDL_CONTROLLER_TYPE_XBOX360 || type == SDL_CONTROLLER_TYPE_XBOXONE) {
 		joystickType = JoystickType::Xbox;
@@ -62,8 +69,8 @@ InputGameControllerSDL::InputGameControllerSDL(int number)
 
 	setEnabled(true);
 
-	Logger::logInfo(String("\tInitialized SDL Game Controller: \"") + getName() + " (idx = " + idx + ")\".");
-	Logger::logInfo("\t* Mapping: \"" + getMapping() + "\".");
+	Logger::logInfo(String("Initialized SDL Game Controller: \"") + getName() + "\" (idx = " + idx + ", type = " + toString(joystickType) + ")");
+	//Logger::logInfo("\t* Mapping: \"" + getMapping() + "\".");
 }
 
 InputGameControllerSDL::~InputGameControllerSDL()
@@ -74,7 +81,7 @@ InputGameControllerSDL::~InputGameControllerSDL()
 void InputGameControllerSDL::close()
 {
 	if (controller) {
-		Logger::logInfo(String("\tRemoved SDL Game Controller: \"") + getName() + " (idx = " + idx + ")\".");
+		Logger::logInfo(String("Removed SDL Game Controller: \"") + getName() + "\" (idx = " + idx + ")");
 		SDL_GameControllerClose(controller);
 		controller = nullptr;
 		id = -1;

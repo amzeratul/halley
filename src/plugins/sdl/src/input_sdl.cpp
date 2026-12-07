@@ -273,6 +273,11 @@ void InputSDL::setMouseRemapping(std::function<Vector2f(Vector2i)> remapFunction
 	}
 }
 
+void InputSDL::setPlatformAPI(PlatformAPI& platformApi)
+{
+	this->platformApi = &platformApi;
+}
+
 void InputSDL::processJoyEvent(int n, const SDL_Event& event)
 {
 	const auto iter = sdlJoys.find(n);
@@ -332,7 +337,7 @@ void InputSDL::addJoystick(int idx)
 		if (SDL_IsGameController(idx)) {
 			const auto type = SDL_GameControllerTypeForIndex(idx);
 			if (!useXInput || (type != SDL_CONTROLLER_TYPE_XBOXONE && type != SDL_CONTROLLER_TYPE_XBOX360)) {
-				const auto joy = std::make_shared<InputGameControllerSDL>(idx);
+				const auto joy = std::make_shared<InputGameControllerSDL>(idx, platformApi);
 				const auto id = joy->getSDLJoystickId();
 				HalleyAssertDev(!sdlGameControllers.contains(id));
 				HalleyAssertDev(!sdlJoys.contains(id));
