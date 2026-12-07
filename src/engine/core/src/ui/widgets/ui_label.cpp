@@ -69,7 +69,9 @@ void UILabel::update(Time t, bool moved)
 	}
 	if (moved || marqueeSpeed) {
 		const auto marqueeOffset = marqueePos * (verticalMarquee ? Vector2f(0.0f, 1.0f) : Vector2f(1.0f, 0.0f));
-		renderer.setPosition(getPosition() + Vector2f(renderer.getAlignment() * textExtents.x, 0.0f) - marqueeOffset - textBounds.getTopLeft());
+		renderer
+			.setPosition(getPosition() + Vector2f(renderer.getAlignment() * textExtents.x, 0.0f) - marqueeOffset - textBounds.getTopLeft())
+			.setScale(scale.scaleX(condense));
 	}
 }
 
@@ -107,10 +109,17 @@ void UILabel::updateMinSize()
 	const float effectiveMaxWidth = std::min(lastCellWidth, maxWidth.value_or(std::numeric_limits<float>::max()));
 
 	needsClipX = needsClipY = false;
+	renderer.setScale(scale); // Calculate without condensing
 	auto curExtents = renderer.getExtents();
 	unclippedSize = curExtents;
+	condense = 1.0f;
 	if (curExtents.x > effectiveMaxWidth) {
-		if (isWordWrapped() || flowLayout) {
+		if (autoCondense) {
+			condense = effectiveMaxWidth / curExtents.x;
+			renderer.setScale(scale.scaleX(condense));
+			curExtents = renderer.getExtents();
+			unclippedSize = curExtents;
+		} else if (isWordWrapped() || flowLayout) {
 			renderer.setText(renderer.split(effectiveMaxWidth));
 			curExtents = renderer.getExtents();
 			unclippedSize = curExtents;
@@ -295,6 +304,21 @@ void UILabel::setFlowLayout(bool flow)
 void UILabel::setAlignment(float alignment)
 {
 	renderer.setAlignment(alignment);
+}
+
+void UILabel::setScale(Vector2f scale)
+{
+	this->scale = scale;
+}
+
+void UILabel::setAutoCondense(bool enabled)
+{
+	autoCondense = enabled;
+}
+
+bool UILabel::isAutoCondense() const
+{
+	return autoCondense;
 }
 
 TextRenderer& UILabel::getTextRenderer()

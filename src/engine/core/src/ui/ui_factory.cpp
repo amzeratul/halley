@@ -810,6 +810,12 @@ std::shared_ptr<UIWidget> UIFactory::makeLabel(const ConfigNode& entryNode)
 	if (node.hasKey("flowLayout")) {
 		label->setFlowLayout(node["flowLayout"].asBool(false));
 	}
+	if (node.hasKey("scale")) {
+		label->setScale(node["scale"].asVector2f(Vector2f(1, 1)));
+	}
+	if (node.hasKey("autoCondense")) {
+		label->setAutoCondense(node["autoCondense"].asBool(false));
+	}
 	label->setReplayBehavioursOnModified(node["replayBehavioursOnModified"].asBool(false));
 	return label;
 }
@@ -827,6 +833,7 @@ UIFactoryWidgetProperties UIFactory::getLabelProperties() const
 	result.entries.emplace_back("Marquee", "marquee", "std::optional<float>", "");
 	result.entries.emplace_back("Vertical Marquee", "verticalMarquee", "bool", "false");
 	result.entries.emplace_back("Word Wrap", "wordWrapped", "bool", "false");
+	result.entries.emplace_back("Auto-Condense", "autoCondense", "bool", "false");
 	result.entries.emplace_back("Flow Layout", "flowLayout", "bool", "false");
 	result.entries.emplace_back("Font", "font", "std::optional<Halley::ResourceReference<Halley::Font>>", "");
 	result.entries.emplace_back("Font Size", "fontSize", "std::optional<float>", "");
@@ -837,6 +844,7 @@ UIFactoryWidgetProperties UIFactory::getLabelProperties() const
 	result.entries.emplace_back("Shadow Colour", "shadowColour", "std::optional<Halley::Colour4f>", "");
 	result.entries.emplace_back("Replay Behaviours on Modified", "replayBehavioursOnModified", "bool", "false");
 	result.entries.emplace_back("Angle", "angle", "float", "0");
+	result.entries.emplace_back("Scale", "scale", "std::optional<Halley::Vector2f>", "");
 	result.entries.emplace_back("Line Spacing", "lineSpacing", "float", "0");
 
 	result.name = "Label";

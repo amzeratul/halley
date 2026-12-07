@@ -100,6 +100,7 @@ namespace Halley
 		TextRenderer& setLineSpacing(float spacing);
 		TextRenderer& setAlpha(float alpha);
 		TextRenderer& setScale(float scale);
+		TextRenderer& setScale(Vector2f scale);
 		TextRenderer& setAngle(Angle1f angle);
 
 		void refresh();
@@ -179,7 +180,7 @@ namespace Halley
 		float lineSpacing = 0.0f;
 		Vector2f shadowDistance;
 		float shadowSmoothness = 1.0f;
-		float scale = 1.0f;
+		Vector2f scale = Vector2f(1.0f, 1.0f);
 		Angle1f angle;
 
 		Vector2f position;
@@ -208,8 +209,8 @@ namespace Halley
 		void updateMaterial(Material& material, const Font& font) const;
 		void updateMaterialForFont(const Font& font) const;
 		void updateMaterials() const;
-		float getScale(const Font& font) const;
-		float getScale(const Font& font, float size) const;
+		Vector2f getScale(const Font& font) const;
+		Vector2f getScale(const Font& font, float size) const;
 
 		void markLayoutDirty() const;
 		void markSpritesDirty() const;

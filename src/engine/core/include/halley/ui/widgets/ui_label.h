@@ -31,6 +31,9 @@ namespace Halley {
 		void setFlowLayout(bool flow);
 
 		void setAlignment(float alignment);
+		void setScale(Vector2f scale);
+		void setAutoCondense(bool enabled);
+		bool isAutoCondense() const;
 
 		void setTextRenderer(TextRenderer renderer);
 		TextRenderer& getTextRenderer();
@@ -79,6 +82,7 @@ namespace Halley {
 		bool needsClipY = false;
 		bool flowLayout = false;
 		bool replayOnModified = false;
+		bool autoCondense = false;
 
 		bool needsMinSize = true;
 		bool testMaxWidth = false;
@@ -90,6 +94,9 @@ namespace Halley {
 		float marqueePos = 0;
 		Vector2f unclippedSize;
 		float lastCellWidth;
+
+		Vector2f scale = Vector2f(1, 1);
+		float condense = 1;
 
 		std::optional<Rect4f> worldClip;
 		float cellWidth = 0;

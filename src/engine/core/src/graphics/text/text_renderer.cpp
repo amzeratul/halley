@@ -275,6 +275,11 @@ TextRenderer& TextRenderer::setAlpha(float alpha)
 
 TextRenderer& TextRenderer::setScale(float scale)
 {
+	return setScale(Vector2f(scale, scale));
+}
+
+TextRenderer& TextRenderer::setScale(Vector2f scale)
+{
 	if (this->scale != scale) {
 		this->scale = scale;
 		markLayoutDirty();
@@ -388,12 +393,12 @@ void TextRenderer::doGenerateLayout(std::basic_string_view<T> text, Vector<Glyph
 		curFontSize.setPos(i);
 		
 		const auto& [glyph, fontForGlyph] = curFont->getGlyph(c);
-		const float curScale = getScale(fontForGlyph, *curFontSize);
+		const auto curScale = getScale(fontForGlyph, *curFontSize);
 
 		const Vector2f kerning = lastGlyph && lastFont == &fontForGlyph ? lastGlyph->getKerning(c) : Vector2f();
 		const Vector2f cursorPos = lineStartPos + curLineOffset + pixelOffset;
 		const Vector2f glyphPos = cursorPos + (kerning + glyph.horizontalBearing.flipVertical()) * curScale;
-		const float advance = (glyph.advance.x + kerning.x) * curScale;
+		const float advance = (glyph.advance.x + kerning.x) * curScale.x;
 
 		if (layouts) {
 			auto& layout = (*layouts)[i];
@@ -407,7 +412,7 @@ void TextRenderer::doGenerateLayout(std::basic_string_view<T> text, Vector<Glyph
 			curLineOffset.x += advance;
 		}
 		curLineHeight = std::max(curLineHeight, getLineHeight(fontForGlyph, *curFontSize, false));
-		curAscender = std::max(curAscender, fontForGlyph.getAscenderDistance() * curScale);
+		curAscender = std::max(curAscender, fontForGlyph.getAscenderDistance() * curScale.y);
 
 		if (c != ' ' && c != '\n') {
 			minX = std::min(minX, glyphPos.x);
@@ -494,7 +499,7 @@ void TextRenderer::generateSprites(Vector<Sprite>& sprites, const Vector<GlyphLa
 		
 		if (c != '\n') {
 			const auto& [glyph, fontForGlyph] = curFont->getGlyph(c);
-			const float curScale = getScale(fontForGlyph, *curFontSize);
+			const auto curScale = getScale(fontForGlyph, *curFontSize);
 
 			const Vector2f glyphPos = layouts[i].pos;
 			const Vector2f renderPos = (glyphPos - position).rotate(angle) + position;
@@ -799,7 +804,7 @@ void TextRenderer::calculateTextSplit(Vector<SplitResult>& output, std::u32strin
 		lastGlyph = &glyph;
 
 		const auto breakResult = lineBreaker.feedCharacter(cur, next);
-		const float width = (glyph.advance.x + kerning.x) * getScale(f, *curFontSize);
+		const float width = (glyph.advance.x + kerning.x) * getScale(f, *curFontSize).x;
 
 		if (breakResult.consumeSpace) {
 			// Spaces can go over the edge
@@ -868,7 +873,7 @@ float TextRenderer::getLineHeight(bool includeSpacing) const
 
 float TextRenderer::getLineHeight(const Font& font, float size, bool includeSpacing) const
 {
-	return roundf(font.getHeight() * getScale(font, size) + (includeSpacing ? lineSpacing : 0));
+	return roundf(font.getHeight() * getScale(font, size).y + (includeSpacing ? lineSpacing : 0));
 }
 
 float TextRenderer::getAlignment() const
@@ -907,12 +912,12 @@ bool TextRenderer::isCompatibleWith(const TextRenderer& other) const
 	return getMaterial(*font)->isCompatibleWith(*other.getMaterial(*other.font));
 }
 
-float TextRenderer::getScale(const Font& font) const
+Vector2f TextRenderer::getScale(const Font& font) const
 {
 	return getScale(font, size);
 }
 
-float TextRenderer::getScale(const Font& f, float size) const
+Vector2f TextRenderer::getScale(const Font& f, float size) const
 {
 	const bool usingReplacement = &f != font.get();
 	return size / f.getSizePoints() * (usingReplacement ? font->getReplacementScale() : 1.0f) * scale;
@@ -959,15 +964,15 @@ void TextRenderer::updateMaterial(Material& material, const Font& font) const
 	const Vector2f smoothPerTexUnit = Vector2f(font.getImageSize()) / (2.0f * smoothRadius);
 	const float lowSmooth = std::min(smoothPerTexUnit.x, smoothPerTexUnit.y);
 
-	const float fontScale = getScale(font);
+	const auto fontScale = getScale(font);
 	
 	const float smooth = smoothness * lowSmooth;
 	const float shadowSmooth = shadowSmoothness * lowSmooth;
-	const float outlineSize = outline * scale / smoothRadius / fontScale;
+	const Vector2f outlineSize = outline * scale / smoothRadius / fontScale;
 
 	material
 		.set("u_smoothness", smooth)
-		.set("u_outline", outlineSize)
+		.set("u_outline", std::max(outlineSize.x, outlineSize.y))
 		.set("u_shadowDistance", shadowDistance)
 		.set("u_shadowSmoothness", shadowSmooth)
 		.set("u_outlineColour", outlineColour)
