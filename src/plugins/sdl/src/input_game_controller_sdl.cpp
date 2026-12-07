@@ -69,7 +69,8 @@ InputGameControllerSDL::InputGameControllerSDL(int number, PlatformAPI* platform
 
 	setEnabled(true);
 
-	Logger::logInfo(String("Initialized SDL Game Controller: \"") + getName() + "\" (idx = " + idx + ", type = " + toString(joystickType) + ")");
+	Logger::logInfo(String("Initialized SDL Game Controller: \"") + getName() 
+		+ "\" (idx = " + idx + ", type = " + toString(joystickType) + ", vendor = 0x" + toString(vendor, 16, 4) + ", product = 0x" + toString(product, 16, 4) + ")");
 	//Logger::logInfo("\t* Mapping: \"" + getMapping() + "\".");
 }
 
