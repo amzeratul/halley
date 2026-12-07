@@ -8,6 +8,7 @@
 
 namespace Halley
 {
+	class PlatformAPI;
 	class InputJoystick;
 	class InputKeyboard;
 	class InputTouch;
@@ -56,6 +57,8 @@ namespace Halley
 		virtual void setMouseRemapping(std::function<Vector2f(Vector2i)> remapFunction) = 0;
 
 		virtual void onInputLost() {}
+
+		virtual void setPlatformAPI(PlatformAPI& platformApi) {}
 
 		virtual Future<bool> requestControllerSetup(int minControllers, int maxControllers, std::optional<Vector<InputControllerData>> controllerData = {})
 		{

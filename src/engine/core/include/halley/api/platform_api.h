@@ -4,6 +4,7 @@
 #include <map>
 #include <halley/concurrency/future.h>
 #include <halley/utils/utils.h>
+
 #include "halley/text/i18n.h"
 #include "halley/text/enum_names.h"
 #include "halley/input/input_device.h"
@@ -331,6 +332,7 @@ namespace Halley
 		virtual std::shared_ptr<InputKeyboard> getKeyboard() const { return {}; }
 
 		virtual JoystickType getDefaultJoystickType() const { return JoystickType::Generic; }
+		virtual std::optional<JoystickType> getJoystickTypeOverride(uint64_t handle) const { return std::nullopt; }
 
 
 		//////////////////////

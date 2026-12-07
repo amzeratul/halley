@@ -82,6 +82,10 @@ void HalleyAPI::init()
 	if (webServerInternal) {
 		webServerInternal->init();
 	}
+
+	if (inputInternal && platformInternal) {
+		inputInternal->setPlatformAPI(*platformInternal);
+	}
 }
 
 void HalleyAPI::deInit()
