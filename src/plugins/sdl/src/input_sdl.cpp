@@ -242,6 +242,7 @@ void InputSDL::processEvent(SDL_Event& event)
 			break;
 		case SDL_CONTROLLERDEVICEADDED:
 		case SDL_CONTROLLERDEVICEREMOVED:
+		case SDL_CONTROLLERSTEAMHANDLEUPDATED:
 			processGameControllerDeviceEvent(event.cdevice);
 			break;
 
@@ -319,6 +320,11 @@ void InputSDL::processGameControllerDeviceEvent(const SDL_ControllerDeviceEvent&
 			iter->second->close();
 			std_ex::erase(joysticks, iter->second);
 			sdlGameControllers.erase(iter);
+		}
+	} else if (event.type == SDL_CONTROLLERSTEAMHANDLEUPDATED) {
+		const auto iter = sdlGameControllers.find(event.which);
+		if (iter != sdlGameControllers.end()) {
+			iter->second->updateSteamHandle();
 		}
 	}
 }

@@ -16,6 +16,7 @@ namespace Halley {
 
 		void update(Time t) override;
 		void close();
+		void updateSteamHandle();
 
 		std::string_view getName() const override;
 		String getMapping() const;
@@ -33,9 +34,12 @@ namespace Halley {
 
 	private:
 		SDL_GameController* controller = nullptr;
+		PlatformAPI* platformApi = nullptr;
+
 		int id;
 		int idx;
 		String name;
+		JoystickType baseJoystickType = JoystickType::Generic;
 		JoystickType joystickType = JoystickType::Generic;
 
 		void processEvent(const SDL_Event& event);

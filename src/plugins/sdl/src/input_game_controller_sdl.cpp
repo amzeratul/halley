@@ -10,6 +10,7 @@
 using namespace Halley;
 
 InputGameControllerSDL::InputGameControllerSDL(int number, PlatformAPI* platformApi)
+	: platformApi(platformApi)
 {
 	controller = SDL_GameControllerOpen(number);
 	if (!controller) {
@@ -25,40 +26,34 @@ InputGameControllerSDL::InputGameControllerSDL(int number, PlatformAPI* platform
 	constexpr uint16_t vendorValve = 0x28DE;
 	constexpr auto steamControllers = std::to_array<uint16_t>({ 0x1205, 0x1102, 0x1142 });
 
-	std::optional<JoystickType> typeOverride;
-	if (platformApi) {
-		if (const auto handle = SDL_GameControllerGetSteamHandle(controller)) {
-			typeOverride = platformApi->getJoystickTypeOverride(handle);
-		}
-	}
-
 	// Category
-	if (typeOverride) {
-		joystickType = *typeOverride;
-	} else if (vendor == vendorValve && std_ex::contains(steamControllers, product)) {
-		joystickType = JoystickType::Steam;
+	if (vendor == vendorValve && std_ex::contains(steamControllers, product)) {
+		baseJoystickType = JoystickType::Steam;
 	} else if (type == SDL_CONTROLLER_TYPE_XBOX360 || type == SDL_CONTROLLER_TYPE_XBOXONE) {
-		joystickType = JoystickType::Xbox;
+		baseJoystickType = JoystickType::Xbox;
 	} else if (type == SDL_CONTROLLER_TYPE_PS3 || type == SDL_CONTROLLER_TYPE_PS4 || type == SDL_CONTROLLER_TYPE_PS5) {
-		joystickType = JoystickType::Playstation;
+		baseJoystickType = JoystickType::Playstation;
 	} else if (type == SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO || type == SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR) {
-		joystickType = JoystickType::SwitchFull;
+		baseJoystickType = JoystickType::SwitchFull;
 	} else if (type == SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT) {
-		joystickType = JoystickType::SwitchLeftJoycon;
+		baseJoystickType = JoystickType::SwitchLeftJoycon;
 	} else if (type == SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT) {
-		joystickType = JoystickType::SwitchRightJoycon;
+		baseJoystickType = JoystickType::SwitchRightJoycon;
 	} else {
 		auto nameLower = name.asciiLower();
 		if (nameLower.contains("xinput") || nameLower.contains("xbox")) {
-			joystickType = JoystickType::Xbox;
+			baseJoystickType = JoystickType::Xbox;
 		} else if (nameLower.contains("playstation") || nameLower.contains("dualshock") || nameLower.contains("dualsense")) {
-			joystickType = JoystickType::Playstation;
+			baseJoystickType = JoystickType::Playstation;
 		} else if (nameLower.contains("nintendo") || nameLower.contains("switch")) {
-			joystickType = JoystickType::SwitchFull;
+			baseJoystickType = JoystickType::SwitchFull;
 		} else {
-			joystickType = JoystickType::Generic;
+			baseJoystickType = JoystickType::Generic;
 		}
 	}
+	joystickType = baseJoystickType;
+
+	updateSteamHandle();
 
 	// Axes
 	axes.resize(SDL_CONTROLLER_AXIS_MAX);
@@ -89,6 +84,17 @@ void InputGameControllerSDL::close()
 		idx = -1;
 		setEnabled(false);
 	}
+}
+
+void InputGameControllerSDL::updateSteamHandle()
+{
+	std::optional<JoystickType> typeOverride;
+	if (platformApi) {
+		if (const auto handle = SDL_GameControllerGetSteamHandle(controller)) {
+			typeOverride = platformApi->getJoystickTypeOverride(handle);
+		}
+	}
+	joystickType = typeOverride.value_or(baseJoystickType);
 }
 
 void InputGameControllerSDL::update(Time t)
