@@ -4,6 +4,7 @@
 #include <optional>
 #include <halley/text/halleystring.h>
 #include "iconnection.h"
+#include "halley/data_structures/config_node.h"
 #include "halley/time/halleytime.h"
 #include "halley/text/string_converter.h"
 
@@ -86,6 +87,8 @@ namespace Halley
 
 		virtual std::shared_ptr<IConnection> connect(const String& address) = 0;
 		virtual void disconnect() {}
+
+		virtual Vector<ConfigNode> getAvailableLobbyInfos() { return {}; }
 
 		[[nodiscard]] virtual std::optional<NetworkConnectError> getLastConnectError() const { return std::nullopt; }
 
