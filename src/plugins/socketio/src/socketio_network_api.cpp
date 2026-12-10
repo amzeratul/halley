@@ -97,9 +97,10 @@ Future<AuthTokenResult> SocketIOPlatformAPI::getAuthToken(const AuthTokenParamet
     return promise.getFuture();
 }
 
-void SocketIOPlatformAPI::showBrowseGamesToJoinUI(const String& promptText)
+bool SocketIOPlatformAPI::showBrowseGamesToJoinUI(const String& promptText)
 {
     preparingInvitation = true;
+    return true;
 }
 
 void SocketIOPlatformAPI::setJoinCallback(PlatformJoinCallback callback)

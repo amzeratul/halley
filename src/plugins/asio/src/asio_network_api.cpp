@@ -73,9 +73,10 @@ Future<AuthTokenResult> AsioPlatformAPI::getAuthToken(const Halley::AuthTokenPar
     return promise.getFuture();
 }
 
-void AsioPlatformAPI::showBrowseGamesToJoinUI(const String& promptText)
+bool AsioPlatformAPI::showBrowseGamesToJoinUI(const String& promptText)
 {
     preparingInvitation = true;
+    return true;
 }
 
 void AsioPlatformAPI::setJoinCallback(PlatformJoinCallback callback)

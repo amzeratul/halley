@@ -276,7 +276,7 @@ namespace Halley
 		virtual bool canSetLobbyPrivacy() { return false; }
 
 		virtual void multiplayerInvitationCancel() { }
-		virtual void showBrowseGamesToJoinUI(const String& promptText) {}
+		[[nodiscard]] virtual bool showBrowseGamesToJoinUI(const String& promptText) { return false; }
 		virtual void setBrowseGamesToJoinCallback(PlatformBrowseGamesToJoinCallback callback) {}
 		virtual void joinMultiplayerLobby(const String& key) {}
 
