@@ -21,7 +21,7 @@ namespace Halley {
 
 		EntityId() : value(-1) {}
 		explicit EntityId(int64_t value) : value(value) {}
-		explicit EntityId(const String& str);
+		explicit EntityId(std::string_view str);
 		EntityId(const ConfigNode& node, const EntitySerializationContext& context);
 
 		ConfigNode toConfigNode(const EntitySerializationContext& context) const;
@@ -36,6 +36,7 @@ namespace Halley {
 
 		operator bool() const { return isValid(); }
 
+		static EntityId fromString(std::string_view str);
 		String toString() const;
 		String toDetailedString() const;
 

@@ -9,9 +9,9 @@
 
 using namespace Halley;
 
-EntityId::EntityId(const String& str)
+EntityId::EntityId(std::string_view str)
 {
-	value = str.toInteger64();
+	*this = fromString(str);
 }
 
 namespace {
@@ -53,6 +53,22 @@ ConfigNode EntityId::toConfigNode(const EntitySerializationContext& context) con
 	return ConfigNode(context.entityContext->getUUIDFromEntityId(*this).toString());
 }
 
+EntityId EntityId::fromString(std::string_view str)
+{
+	if (String::isInteger(str)) {
+		return EntityId(String::toInteger64(str));
+	} else if (str.find(':') != std::string_view::npos) {
+		std::array<std::string_view, 2> buffer;
+		const auto split = String::splitToBuffer(str, ':', buffer);
+		const uint32_t idx = String::toUInteger(split[0]);
+		const uint32_t rev = String::toUInteger(split[1]);
+		const uint64_t value = static_cast<uint64_t>(idx) | (static_cast<uint64_t>(rev) << 32);
+		return EntityId(static_cast<int64_t>(value));
+	} else {
+		return {};
+	}
+}
+
 String EntityId::toString() const
 {
 	return Halley::toString(value);
@@ -60,6 +76,9 @@ String EntityId::toString() const
 
 String EntityId::toDetailedString() const
 {
+	if (value == -1) {
+		return toString();
+	}
 	const uint32_t idx = static_cast<uint32_t>(value & 0xFFFFFFFFll);
 	const uint32_t rev = static_cast<uint32_t>(value >> 32);
 	return Halley::toString(idx) + ":" + Halley::toString(rev);
