@@ -96,6 +96,8 @@ namespace Halley
 
 		[[nodiscard]] virtual UniqueLock<Mutex> lock() { return UniqueLock<Mutex>(); }
 
+		virtual void setNetworkVersion(uint32_t version) {}
+
     protected:
         static void sendHandshake(IConnection& connection);
         static void sendHandshakeAccept(IConnection& connection, short id);

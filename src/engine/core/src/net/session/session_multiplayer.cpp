@@ -30,6 +30,8 @@ SessionMultiplayer::SessionMultiplayer(const HalleyAPI& api, Resources& resource
 	if (!service) {
 		throw Exception("Unable to initialize multiplayer session: platform has no network service implementation.", 0);
 	}
+
+	service->setNetworkVersion(settings.networkVersion);
 	
 	session = std::make_shared<NetworkSession>(*service, settings.networkVersion, playerName);
 	entitySession = std::make_unique<EntityNetworkSession>(session, resources, std::move(settings.ignoreComponents), this, host);
