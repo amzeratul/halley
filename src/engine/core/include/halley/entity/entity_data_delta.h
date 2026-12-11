@@ -32,8 +32,9 @@ namespace Halley {
         	HashSet<String> ignoreInsertComponents;
         	std::bitset<maxComponents> ignoreComponentIds;
 			IDataInterpolatorSetRetriever* interpolatorSet = nullptr;
+			const WorldReflection* worldReflection = nullptr;
 
-			void makeIgnoreComponentIds(const WorldReflection& reflection);
+			void setReflection(const WorldReflection& reflection);
         };
 
 		enum class Mode {

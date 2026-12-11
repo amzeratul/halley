@@ -77,6 +77,7 @@ namespace Halley {
 	public:
 		int entitySerializationTypeMask = EntitySerialization::makeMask(EntitySerialization::Type::Prefab, EntitySerialization::Type::SaveData);
 		mutable bool entityHasEnableRules = false;
+		bool serializeDefaults = false;
 		// If true, avoid costly serialization of ConfigNodeType::Map, but use MapRef instead. See ConfigNodeSerializer<ConfigNode>::serialize().
 		// This should only be used for short-lived references, so that nobody can alter its source in the meantime.
 		bool shallow = false;

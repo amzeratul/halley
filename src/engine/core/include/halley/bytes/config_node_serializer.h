@@ -1014,7 +1014,7 @@ namespace Halley {
 			if (context.matchType(serializationMask)) {
 				bool canWrite;
 				if constexpr (HasOperatorDifferent<T>::value) {
-					canWrite = value != defaultValue;
+					canWrite = context.serializeDefaults || value != defaultValue;
 				} else {
 					canWrite = true;
 				}

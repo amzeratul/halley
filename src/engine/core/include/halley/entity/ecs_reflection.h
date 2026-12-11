@@ -36,6 +36,8 @@ namespace Halley {
     	virtual void deserializeField(const EntitySerializationContext& context, Component& component, std::string_view fieldName, const ConfigNode& data) const = 0;
     	virtual void deserializeField(const EntitySerializationContext& context, EntityRef entity, std::string_view fieldName, bool evenIfDisabled, const ConfigNode& data) const = 0;
 		
+		virtual const ConfigNode& getDefaultFieldValue(std::string_view fieldName) const = 0;
+
 		virtual void hash(Hash::Hasher& hasher, const EntitySerializationContext& context, const Component& component) const = 0;
 
 		virtual Component* tryGetComponent(EntityRef entity, bool evenIfDisabled) const = 0;

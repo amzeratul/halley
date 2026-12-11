@@ -27,6 +27,11 @@ namespace Halley {
 	template <typename T>
 	class ComponentReflectorImpl final : public ComponentReflector {
 	public:
+		ComponentReflectorImpl()
+		{
+			makeDefaultValues();
+		}
+
 		const char* getName() const override
 		{
 			return T::componentName;
@@ -166,6 +171,22 @@ namespace Halley {
 		bool isAlwaysEnabled() const override
 		{
 			return T::alwaysEnabled;
+		}
+
+		const ConfigNode& getDefaultFieldValue(std::string_view fieldName) const override
+		{
+			return defaultSerialization[fieldName];
+		}
+
+	private:
+		ConfigNode defaultSerialization;
+
+		void makeDefaultValues()
+		{
+			EntitySerializationContext context;
+			context.serializeDefaults = true;
+			context.entitySerializationTypeMask = ~0;
+			defaultSerialization = T().serialize(context);
 		}
 	};
 

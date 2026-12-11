@@ -12,8 +12,9 @@ using namespace Halley;
 
 EntityDataDelta::Options::Options() = default;
 
-void EntityDataDelta::Options::makeIgnoreComponentIds(const WorldReflection& reflection)
+void EntityDataDelta::Options::setReflection(const WorldReflection& reflection)
 {
+	worldReflection = &reflection;
 	ignoreComponentIds.reset();
     for (const auto& componentName: ignoreComponents) {
         const auto& reflector = reflection.getComponentReflector(componentName);
@@ -22,13 +23,15 @@ void EntityDataDelta::Options::makeIgnoreComponentIds(const WorldReflection& ref
 }
 
 namespace {
-	Vector<std::string_view> getFieldsMissingFromDelta(const ConfigNode& from, const ConfigNode& to)
+	Vector<std::string_view> getFieldsMissingFromDelta(const ConfigNode& from, const ConfigNode& to, const ComponentReflector& reflector)
 	{
 		Vector<std::string_view> result;
 		if (from.getType() == ConfigNodeType::Map && to.getType() == ConfigNodeType::DeltaMap) {
 			for (const auto& [k, v]: from.asMap()) {
 				if (!to.hasKey(k)) {
-					result += k;
+					if (v != reflector.getDefaultFieldValue(k)) {
+						result += k;
+					}
 				}
 			}
 		}
@@ -72,6 +75,8 @@ EntityDataDelta::EntityDataDelta(const EntityData& from, EntityData&& to, const 
 template <typename To>
 void EntityDataDelta::make(const EntityData& from, To&& to, const UUIDv4& rootUUID, Mode mode, const Options& options)
 {
+	HalleyAssertDev(!options.missingFieldsAreDefault || options.worldReflection); // missing fields requires world reflection
+
 	// In Instancing mode, "from" is an uninstantiated prefab, so use the instance UUIDs that EntityData::doInstantiatePrefabs() would have given it
 	const auto fromInstanceUUID = mode == Mode::Instancing ?
 		(to.instanceUUID == rootUUID ? rootUUID : rootUUID ^ from.prefabUUID) :
@@ -203,7 +208,9 @@ void EntityDataDelta::make(const EntityData& from, To&& to, const UUIDv4& rootUU
 				if (options.interpolatorSet) {
 					delta = options.interpolatorSet->createComponentDelta(fromInstanceUUID, fromIter->first, fromIter->second, toComponent.second);
 				} else if (options.deltaComponents) {
-					const auto missingFields = options.missingFieldsAreDefault ? getFieldsMissingFromDelta(fromIter->second, toComponent.second) : Vector<std::string_view>();
+					const auto missingFields = options.missingFieldsAreDefault
+						? getFieldsMissingFromDelta(fromIter->second, toComponent.second, options.worldReflection->getComponentReflector(fromIter->first))
+						: Vector<std::string_view>();
 
 					delta = ConfigNode::createDelta(fromIter->second, forwardLike<To>(toComponent.second));
 					
