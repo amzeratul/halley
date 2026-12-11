@@ -563,6 +563,16 @@ void EntityFactory::setCanPreloadAssets(bool preload)
 	preloadAssets = preload;
 }
 
+namespace {
+	uint8_t getEntityFlags(EntityRef e)
+	{
+		uint8_t flags = 0;
+		flags |= e.isSelectable() ? static_cast<uint8_t>(0) : static_cast<uint8_t>(EntityData::Flag::NotSelectable);
+		flags |= e.isSerializable() ? static_cast<uint8_t>(0) : static_cast<uint8_t>(EntityData::Flag::NotSerializable);
+		return flags;
+	}
+}
+
 void EntityFactory::updateEntityNode(const IEntityData& iData, EntityRef entity, std::optional<EntityRef> parent, const std::shared_ptr<EntityFactoryContext>& context)
 {
 	HalleyAssertDev(entity.isValid());
@@ -580,11 +590,16 @@ void EntityFactory::updateEntityNode(const IEntityData& iData, EntityRef entity,
 
 		bool enabled = entity.isEnabled();
 
-		if (delta.getFlags()) {
-			const auto flags = delta.getFlags().value();
+		if (delta.getFlagsAdded() || delta.getFlagsRemoved()) {
+			const auto baseFlags = getEntityFlags(entity);
+			const auto flags = delta.applyFlags(baseFlags);
 			entity.setSelectable((flags & static_cast<uint8_t>(EntityData::Flag::NotSelectable)) == 0);
 			entity.setSerializable((flags & static_cast<uint8_t>(EntityData::Flag::NotSerializable)) == 0);
-			enabled = (flags & static_cast<uint8_t>(EntityData::Flag::Disabled)) == 0;
+			if (delta.getFlagsAdded() & static_cast<uint8_t>(EntityData::Flag::Disabled)) {
+				enabled = false;
+			} else if (delta.getFlagsRemoved() & static_cast<uint8_t>(EntityData::Flag::Disabled)) {
+				enabled = true;
+			}
 		}
 
 		if (delta.getVariant()) {

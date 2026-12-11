@@ -98,12 +98,11 @@ uint8_t EntityDataAppliedDelta::getFlags() const
 		return 0;
 	}
 	
+	const auto baseFlags = base->getFlags();
 	if (delta) {
-		if (const auto& flags = delta->getFlags()) {
-			return *flags;
-		}
+		return delta->applyFlags(baseFlags);
 	}
-	return base->getFlags();
+	return baseFlags;
 }
 
 bool EntityDataAppliedDelta::getFlag(Flag flag) const

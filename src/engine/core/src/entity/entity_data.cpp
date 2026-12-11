@@ -460,9 +460,6 @@ void EntityData::applyDelta(const EntityDataDelta& delta)
 	if (delta.enableRules) {
 		enableRules = delta.enableRules.value();
 	}
-	if (delta.flags) {
-		flags = delta.flags.value();
-	}
 	if (delta.instanceUUID) {
 		instanceUUID = delta.instanceUUID.value();
 	}
@@ -472,6 +469,7 @@ void EntityData::applyDelta(const EntityDataDelta& delta)
 	if (delta.parentUUID) {
 		parentUUID = delta.parentUUID.value();
 	}
+	flags = delta.applyFlags(flags);
 	
 	for (const auto& childId: delta.childrenRemoved) {
 		std_ex::erase_if(children, [&] (const auto& child) { return child.matchesUUID(childId); });

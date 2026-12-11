@@ -64,7 +64,9 @@ namespace Halley {
 		const std::optional<String>& getIcon() const { return icon; }
 		const std::optional<String>& getVariant() const { return variant; }
 		const std::optional<String>& getEnableRules() const { return enableRules; }
-		const std::optional<uint8_t>& getFlags() const { return flags; }
+		const uint8_t& getFlagsAdded() const { return flagsAdded; }
+		const uint8_t& getFlagsRemoved() const { return flagsRemoved; }
+		uint8_t applyFlags(uint8_t baseFlags) const { return (baseFlags | flagsAdded) & ~flagsRemoved; }
 		const std::optional<UUIDv4>& getPrefabUUID() const { return prefabUUID; }
 		const std::optional<UUIDv4>& getInstanceUUID() const { return instanceUUID; }
 		const std::optional<UUIDv4>& getParentUUID() const { return parentUUID; }
@@ -111,7 +113,8 @@ namespace Halley {
 		std::optional<String> icon;
 		std::optional<String> variant;
 		std::optional<String> enableRules;
-		std::optional<uint8_t> flags;
+		uint8_t flagsAdded = 0;
+		uint8_t flagsRemoved = 0;
     	std::optional<UUIDv4> instanceUUID;
     	std::optional<UUIDv4> prefabUUID;
 		std::optional<UUIDv4> parentUUID;
@@ -142,9 +145,11 @@ namespace Halley {
         	ChildrenRemoved,
         	ChildrenOrder,
         	Icon,
-			Flags,
+			FlagsSet, // Obsolete
 			Variant,
-			EnableRules
+			EnableRules,
+			FlagsAdded,
+			FlagsRemoved,
         };
 
     	static uint32_t getFieldBit(FieldId id);

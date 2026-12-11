@@ -104,7 +104,8 @@ void EntityDataDelta::make(const EntityData& from, To&& to, const UUIDv4& rootUU
 		enableRules = forwardLike<To>(to.enableRules);
 	}
 	if (from.flags != to.flags) {
-		flags = to.flags;
+		flagsAdded = to.flags & ~from.flags;
+		flagsRemoved = ~to.flags & from.flags;
 	}
 	if (fromInstanceUUID != to.instanceUUID) {
 		instanceUUID = to.instanceUUID;
@@ -261,7 +262,7 @@ void EntityDataDelta::make(const EntityData& from, To&& to, const UUIDv4& rootUU
 
 bool EntityDataDelta::hasChange(bool includeUUIDs) const
 {
-	return name || prefab || icon || variant || enableRules || flags
+	return name || prefab || icon || variant || enableRules || flagsAdded || flagsRemoved
 		|| !componentsChanged.empty() || !componentsRemoved.empty() || !componentOrder.empty()
 		|| !childrenChanged.empty() || !childrenAdded.empty() || !childrenRemoved.empty() || !childrenOrder.empty()
 		|| (includeUUIDs && (parentUUID || instanceUUID || prefabUUID));
@@ -299,9 +300,10 @@ void EntityDataDelta::serialize(Serializer& s) const
 	encodeField(componentsRemoved, FieldId::ComponentsRemoved);
 	encodeField(componentOrder, FieldId::ComponentsOrder);
 	encodeOptField(icon, FieldId::Icon);
-	encodeOptField(flags, FieldId::Flags);
 	encodeOptField(variant, FieldId::Variant);
 	encodeOptField(enableRules, FieldId::EnableRules);
+	encodeField(flagsAdded, FieldId::FlagsAdded);
+	encodeField(flagsRemoved, FieldId::FlagsRemoved);
 }
 
 void EntityDataDelta::deserialize(Deserializer& s)
@@ -324,7 +326,7 @@ void EntityDataDelta::deserialize(Deserializer& s)
 			v = std::move(tmp);
 		}
 	};
-	
+
 	decodeOptField(name, FieldId::Name);
 	decodeOptField(prefab, FieldId::Prefab);
 	decodeOptField(instanceUUID, FieldId::InstanceUUID);
@@ -338,9 +340,20 @@ void EntityDataDelta::deserialize(Deserializer& s)
 	decodeField(componentsRemoved, FieldId::ComponentsRemoved);
 	decodeField(componentOrder, FieldId::ComponentsOrder);
 	decodeOptField(icon, FieldId::Icon);
-	decodeOptField(flags, FieldId::Flags);
+
+	// FlagsSet are read for backwards compatibility
+	std::optional<uint8_t> flagsSet;
+	decodeOptField(flagsSet, FieldId::FlagsSet);
+	if (flagsSet) {
+		const auto removeMask = static_cast<uint8_t>(IEntityConcreteData::Flag::Disabled) | static_cast<uint8_t>(IEntityConcreteData::Flag::NotSelectable);
+		flagsAdded = *flagsSet;
+		flagsRemoved = (~*flagsSet) & removeMask;
+	}
+
 	decodeOptField(variant, FieldId::Variant);
 	decodeOptField(enableRules, FieldId::EnableRules);
+	decodeField(flagsAdded, FieldId::FlagsAdded);
+	decodeField(flagsRemoved, FieldId::FlagsRemoved);
 
 	if (deserializeChildrenComponentsAsDeltas) {
 		for (auto& c : childrenAdded) {
@@ -498,8 +511,11 @@ ConfigNode EntityDataDelta::toConfigNode() const
 	if (parentUUID) {
 		result["parent"] = parentUUID->toString();
 	}
-	if (flags) {
-		result["flags"] = static_cast<int>(flags.value());
+	if (flagsAdded) {
+		result["flagsAdded"] = static_cast<int>(flagsAdded);
+	}
+	if (flagsRemoved) {
+		result["flagsRemoved"] = static_cast<int>(flagsRemoved);
 	}
 
 	if (!componentsChanged.empty()) {
@@ -552,7 +568,7 @@ ConfigNode EntityDataDelta::toConfigNode() const
 String EntityDataDelta::toYAML() const
 {
 	YAMLConvert::EmitOptions options;
-	options.mapKeyOrder = {{ "name", "prefab", "icon", "flags", "uuid", "prefabUUID", "parent", "components", "children" }};
+	options.mapKeyOrder = {{ "name", "prefab", "icon", "flagsAdded", "flagsRemoved", "uuid", "prefabUUID", "parent", "components", "children" }};
 	return YAMLConvert::generateYAML(toConfigNode(), options);
 }
 
@@ -563,7 +579,8 @@ bool EntityDataDelta::operator==(const EntityDataDelta& other) const
 		icon == other.icon &&
 		variant == other.variant &&
 		enableRules == other.enableRules &&
-		flags == other.flags &&
+		flagsAdded == other.flagsAdded &&
+		flagsRemoved == other.flagsRemoved &&
 		instanceUUID == other.instanceUUID &&
 		prefabUUID == other.prefabUUID &&
 		parentUUID == other.parentUUID &&
@@ -709,9 +726,10 @@ uint32_t EntityDataDelta::getFieldsPresent() const
 	checkFieldVec(componentsRemoved, FieldId::ComponentsRemoved);
 	checkFieldVec(componentOrder, FieldId::ComponentsOrder);
 	checkField(icon, FieldId::Icon);
-	checkField(flags, FieldId::Flags);
 	checkField(variant, FieldId::Variant);
 	checkField(enableRules, FieldId::EnableRules);
+	checkField(flagsAdded, FieldId::FlagsAdded);
+	checkField(flagsRemoved, FieldId::FlagsRemoved);
 
 	return value;
 }
