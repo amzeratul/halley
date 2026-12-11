@@ -87,8 +87,8 @@ namespace Halley {
 
 		EntityData serializeEntity(EntityRef entity, const SerializationOptions& options, bool canStoreParent = true);
 		EntityDataDelta serializeEntityAsDelta(EntityRef entity, const SerializationOptions& options, const EntityDataDelta::Options& deltaOptions, bool canStoreParent = true, IEntityFactorySerializationDebugListener* debugListener = nullptr);
-		EntityDataDelta serializeEntityDataAsDelta(const EntityData& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, IEntityFactorySerializationDebugListener* debugListener = nullptr) const;
-		EntityDataDelta serializeEntityDataAsDelta(EntityData&& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, IEntityFactorySerializationDebugListener* debugListener = nullptr) const;
+		EntityDataDelta serializeEntityDataAsDelta(const EntityData& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, EntitySerialization::Type type, IEntityFactorySerializationDebugListener* debugListener = nullptr) const;
+		EntityDataDelta serializeEntityDataAsDelta(EntityData&& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, EntitySerialization::Type type, IEntityFactorySerializationDebugListener* debugListener = nullptr) const;
 
 		uint64_t hashEntity(EntityRef entity, const SerializationOptions& options, const EntityDataDelta::Options& deltaOptions);
 
@@ -109,12 +109,11 @@ namespace Halley {
 		void updateEntityComponentsDelta(EntityRef entity, const EntityDataDelta& delta, const EntityFactoryContext& context);
 		void updateEntityChildren(EntityRef entity, const IEntityConcreteData& data, const std::shared_ptr<EntityFactoryContext>& context);
 		void updateEntityChildrenDelta(EntityRef entity, const EntityDataDelta& delta, const std::shared_ptr<EntityFactoryContext>& context);
-		std::optional<ConfigNode> getComponentsWithPrefabDefaults(EntityRef entity, const EntityFactoryContext& context, const ConfigNode& componentData, const String& componentName);
 
 		EntityData doSerializeEntity(EntityRef entity, const SerializationOptions& options, bool canStoreParent, const String& lastPrefab);
 		
 		template <typename T>
-		EntityDataDelta entityDataToPrefabDelta(T&& data, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, IEntityFactorySerializationDebugListener* debugListener = nullptr) const;
+		EntityDataDelta entityDataToPrefabDelta(T&& data, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, EntitySerialization::Type type, IEntityFactorySerializationDebugListener* debugListener = nullptr) const;
 
 		void doHashEntity(Hash::Hasher& hasher, EntityRef entity, const SerializationOptions& options, const EntityFactoryContext& serializeContext, const EntityDataDelta::Options& deltaOptions);
 

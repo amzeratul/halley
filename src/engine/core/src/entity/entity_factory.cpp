@@ -130,22 +130,29 @@ EntityDataDelta EntityFactory::serializeEntityAsDelta(EntityRef entity, const Se
 	if (entity.getPrefab()) {
 		entityData.setPrefab(entity.getPrefab()->getAssetId());
 	}
-	return entityDataToPrefabDelta(std::move(entityData), entity.getPrefab(), deltaOptions, debugListener);
+	return entityDataToPrefabDelta(std::move(entityData), entity.getPrefab(), deltaOptions, options.type, debugListener);
 }
 
-EntityDataDelta EntityFactory::serializeEntityDataAsDelta(const EntityData& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, IEntityFactorySerializationDebugListener* debugListener) const
+EntityDataDelta EntityFactory::serializeEntityDataAsDelta(const EntityData& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, EntitySerialization::Type type, IEntityFactorySerializationDebugListener* debugListener) const
 {
-	return entityDataToPrefabDelta(entityData, prefab, deltaOptions, debugListener);
+	return entityDataToPrefabDelta(entityData, prefab, deltaOptions, type, debugListener);
 }
 
-EntityDataDelta EntityFactory::serializeEntityDataAsDelta(EntityData&& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, IEntityFactorySerializationDebugListener* debugListener) const
+EntityDataDelta EntityFactory::serializeEntityDataAsDelta(EntityData&& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, EntitySerialization::Type type, IEntityFactorySerializationDebugListener* debugListener) const
 {
-	return entityDataToPrefabDelta(std::move(entityData), prefab, deltaOptions, debugListener);
+	return entityDataToPrefabDelta(std::move(entityData), prefab, deltaOptions, type, debugListener);
 }
 
 template <typename T>
-EntityDataDelta EntityFactory::entityDataToPrefabDelta(T&& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, IEntityFactorySerializationDebugListener* debugListener) const
+EntityDataDelta EntityFactory::entityDataToPrefabDelta(T&& entityData, const std::shared_ptr<const Prefab>& prefab, const EntityDataDelta::Options& deltaOptions, EntitySerialization::Type type, IEntityFactorySerializationDebugListener* debugListener) const
 {
+	auto sanitise = [&](EntityDataDelta& delta)
+	{
+		if (deltaOptions.missingFieldsAreDefault && type != EntitySerialization::Type::Undefined) {
+			delta.sanitize(world.getReflection(), EntitySerialization::makeMask(type), true);
+		}
+	};
+
 	if (prefab) {
 		HalleyAssertDev(entityData.getPrefab() == prefab->getAssetId()); // Caller needs to preset this
 		const auto prefabUUID = entityData.getPrefabUUID();
@@ -161,6 +168,7 @@ EntityDataDelta EntityFactory::entityDataToPrefabDelta(T&& entityData, const std
 					: EntityDataDelta(instancedData, forwardLike<T>(entityData), deltaOptions);
 				delta.setInstanceUUID(instanceUUID);
 				delta.setPrefabUUID(prefabUUID);
+				sanitise(delta);
 
 				if (debugListener) {
 					debugListener->onSerializing(entityData, *prefabData, instancedData, delta);
@@ -168,27 +176,11 @@ EntityDataDelta EntityFactory::entityDataToPrefabDelta(T&& entityData, const std
 
 				return delta;
 			} else {
-				/*
-				// Validate prepare
-				const auto instancedData = prefabData->instantiatePrefabsAsCopy(entityData.getInstanceUUID(), resources);
-				auto delta2 = EntityDataDelta(instancedData, entityData, deltaOptions);
-				*/
-
 				// No copy path
 				auto delta = EntityDataDelta(*prefabData, forwardLike<T>(entityData), instanceUUID, EntityDataDelta::Mode::Instancing, deltaOptions);
 				delta.setInstanceUUID(instanceUUID);
 				delta.setPrefabUUID(prefabUUID);
-
-				/*
-				// Validate
-				delta2.setInstanceUUID(entityData.getInstanceUUID());
-				delta2.setPrefabUUID(entityData.getPrefabUUID());
-				if (delta != delta2) {
-					Logger::logError("Algorithm mismatch in entityDataToPrefabDelta with " + prefab->getAssetId());
-					Logger::logError("Old:\n\n" + delta2.toYAML() + "\n");
-					Logger::logError("New:\n\n" + delta.toYAML() + "\n");
-				}
-				*/
+				sanitise(delta);
 
 				return delta;
 			}
@@ -698,42 +690,14 @@ void EntityFactory::updateEntityComponents(EntityRef entity, const IEntityConcre
 void EntityFactory::updateEntityComponentsDelta(EntityRef entity, const EntityDataDelta& delta, const EntityFactoryContext& context)
 {
 	const auto& reflection = world.getReflection();
-	const bool isNetwork = context.getEntitySerializationContext().matchType(EntitySerialization::makeMask(EntitySerialization::Type::Network));
 
 	for (const auto& [componentName, componentData]: delta.getComponentsChanged()) {
-		auto overriden = isNetwork ? std::nullopt : getComponentsWithPrefabDefaults(entity, context, componentData, componentName);
-		reflection.createComponent(context, componentName, entity, overriden ? *overriden : componentData);
+		reflection.createComponent(context, componentName, entity, componentData);
 	}
 
 	for (const auto& componentName: delta.getComponentsRemoved()) {
 		reflection.createComponent(context, componentName, entity, ConfigNode(ConfigNode::DelType()));
 	}
-}
-
-std::optional<ConfigNode> EntityFactory::getComponentsWithPrefabDefaults(EntityRef entity, const EntityFactoryContext& context, const ConfigNode& componentData, const String& componentName)
-{
-	std::optional<ConfigNode> result;
-
-	if (componentData.getType() == ConfigNodeType::Map || componentData.getType() == ConfigNodeType::DeltaMap) {
-		for (const auto& entry: componentData.asMap()) {
-			if (entry.second.getType() == ConfigNodeType::Del) {
-				if (const auto & prefab = context.getPrefab(); prefab) {
-					if (const auto * prefabData = prefab->getEntityData().tryGetPrefabUUID(entity.getPrefabUUID()); prefabData) {
-						const auto& fieldName = entry.first;
-
-						if (auto& data = prefabData->getFieldData(componentName, fieldName); data.getType() != ConfigNodeType::Undefined) {
-							if (!result) {
-								result = componentData;
-							}
-							(*result)[fieldName] = data;
-						}
-					}
-				}
-			}
-		}
-	}
-
-	return result;
 }
 
 void EntityFactory::updateEntityChildren(EntityRef entity, const IEntityConcreteData& data, const std::shared_ptr<EntityFactoryContext>& context)

@@ -21,6 +21,21 @@ void EntityDataDelta::Options::makeIgnoreComponentIds(const WorldReflection& ref
     }
 }
 
+namespace {
+	Vector<std::string_view> getFieldsMissingFromDelta(const ConfigNode& from, const ConfigNode& to)
+	{
+		Vector<std::string_view> result;
+		if (from.getType() == ConfigNodeType::Map && to.getType() == ConfigNodeType::DeltaMap) {
+			for (const auto& [k, v]: from.asMap()) {
+				if (!to.hasKey(k)) {
+					result += k;
+				}
+			}
+		}
+		return result;
+	}
+}
+
 EntityDataDelta::EntityDataDelta() = default;
 
 EntityDataDelta::EntityDataDelta(const EntityData& to, const Options& options)
@@ -187,12 +202,21 @@ void EntityDataDelta::make(const EntityData& from, To&& to, const UUIDv4& rootUU
 				if (options.interpolatorSet) {
 					delta = options.interpolatorSet->createComponentDelta(fromInstanceUUID, fromIter->first, fromIter->second, toComponent.second);
 				} else if (options.deltaComponents) {
+					const auto missingFields = options.missingFieldsAreDefault ? getFieldsMissingFromDelta(fromIter->second, toComponent.second) : Vector<std::string_view>();
+
 					delta = ConfigNode::createDelta(fromIter->second, forwardLike<To>(toComponent.second));
+					
+					if (!missingFields.empty() && (delta.getType() == ConfigNodeType::DeltaMap || delta.getType() == ConfigNodeType::Noop)) {
+						delta.ensureType(ConfigNodeType::DeltaMap);
+						for (const auto fieldName: missingFields) {
+							delta[fieldName] = ConfigNode(ConfigNode::DelType());
+						}
+					}
 				} else {
 					// Can't forward this, will be used again in a few lines
 					delta = ConfigNode::createDelta(fromIter->second, std::as_const(toComponent.second));
 				}
-				
+
 				if (delta.getType() == ConfigNodeType::DeltaMap && !delta.asMap().empty()) {
 					if (options.deltaComponents) {
 						componentsChanged.emplace_back(toComponent.first, std::move(delta));
@@ -557,18 +581,32 @@ bool EntityDataDelta::operator!=(const EntityDataDelta& other) const
 	return !(*this == other);
 }
 
-void EntityDataDelta::sanitize(const WorldReflection& worldReflection, int mask)
+void EntityDataDelta::sanitize(const WorldReflection& worldReflection, int mask, bool pruneEmptyComponents)
 {
 	for (auto& child: childrenAdded) {
 		child.sanitize(worldReflection, mask);
 	}
 
 	for (auto& child: childrenChanged) {
-		child.second.sanitize(worldReflection, mask);
+		child.second.sanitize(worldReflection, mask, pruneEmptyComponents);
 	}
 
-	for (auto& [componentId, data]: componentsChanged) {
+	Vector<uint16_t> toPrune;
+	for (size_t i = 0; i < componentsChanged.size(); ++i) {
+		auto& e = componentsChanged[i];
+		const auto& componentId = e.first;
+		auto& data = e.second;
+
+		const bool canPrune = pruneEmptyComponents && (data.getType() == ConfigNodeType::Map || data.getType() == ConfigNodeType::DeltaMap) && !data.asMap().empty();
 		worldReflection.getComponentReflector(componentId).sanitize(data, mask);
+		if (canPrune && data.asMap().empty()) {
+			toPrune += static_cast<uint16_t>(i);
+		}
+	}
+
+	while (!toPrune.empty()) {
+		componentsChanged.erase(componentsChanged.begin() + toPrune.back());
+		toPrune.pop_back();
 	}
 }
 

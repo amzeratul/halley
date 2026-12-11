@@ -25,6 +25,7 @@ namespace Halley {
 			bool allowNonSerializable = true;
 			bool omitEmptyComponents = false;
         	bool ignoreComponentsRemoved = false;
+			bool missingFieldsAreDefault = false;
 			bool canSerializeName = true;
 			bool canSerializeIcon = true;
         	HashSet<String> ignoreComponents;
@@ -100,7 +101,7 @@ namespace Halley {
 		bool operator==(const EntityDataDelta& other) const;
 		bool operator!=(const EntityDataDelta& other) const;
 
-		void sanitize(const WorldReflection& worldReflection, int mask);
+		void sanitize(const WorldReflection& worldReflection, int mask, bool pruneEmptyComponents = false);
 		void stripComponentChanges(std::string_view componentName);
 		void stripAllComponentRemove();
 

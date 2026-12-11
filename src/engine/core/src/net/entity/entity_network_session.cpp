@@ -54,6 +54,7 @@ EntityNetworkSession::EntityNetworkSession(std::shared_ptr<NetworkSession> sessi
 	deltaOptions.allowNonSerializable = false;
 	deltaOptions.omitEmptyComponents = false;
 	deltaOptions.ignoreComponents = std::move(ignoreComponents);
+	deltaOptions.missingFieldsAreDefault = true;
 
 	setupDictionary();
 	byteSerializationOptions.version = SerializerOptions::maxVersion;
