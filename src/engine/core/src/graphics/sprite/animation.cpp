@@ -439,6 +439,7 @@ const AnimationDirection& Animation::getDirection(int id) const
 Vector<String> Animation::getSequenceNames() const
 {
 	Vector<String> result;
+	result.reserve(sequences.size());
 	for (auto& s: sequences) {
 		result.emplace_back(s.getName());
 	}
@@ -448,6 +449,17 @@ Vector<String> Animation::getSequenceNames() const
 Vector<String> Animation::getDirectionNames() const
 {
 	Vector<String> result;
+	result.reserve(directions.size());
+	for (auto& d: directions) {
+		result.emplace_back(d.getName());
+	}
+	return result;
+}
+
+Vector<std::string_view> Animation::getDirectionNamesView() const
+{
+	Vector<std::string_view> result;
+	result.reserve(directions.size());
 	for (auto& d: directions) {
 		result.emplace_back(d.getName());
 	}

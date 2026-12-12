@@ -173,6 +173,7 @@ namespace Halley
 		const AnimationDirection& getDirection(int id) const;
 		Vector<String> getSequenceNames() const;
 		Vector<String> getDirectionNames() const;
+		Vector<std::string_view> getDirectionNamesView() const;
 
 		std::optional<Vector2i> getActionPoint(const String& actionPoint, const String& sequenceName, const String& directionName, int frameNumber) const;
 		std::optional<Vector2i> getActionPoint(const String& actionPoint, int sequenceIdx, int directionIdx, int frameNumber) const;
