@@ -744,18 +744,18 @@ void Painter::doUnbind()
 void Painter::setRelativeClip(Rect4f rect)
 {
 	std::array<Vector2f, 4> ps = {{ rect.getTopLeft(), rect.getTopRight(), rect.getBottomLeft(), rect.getBottomRight() }};
-	float x0 = -std::numeric_limits<float>::max();
-	float x1 = std::numeric_limits<float>::max();
-	float y0 = -std::numeric_limits<float>::max();
-	float y1 = std::numeric_limits<float>::max();
+	float x0 = std::numeric_limits<float>::max();
+	float x1 = -std::numeric_limits<float>::max();
+	float y0 = std::numeric_limits<float>::max();
+	float y1 = -std::numeric_limits<float>::max();
 	for (auto& p: ps) {
 		auto point = camera.worldToScreen(p, Rect4f(viewPort));
-		x0 = std::max(x0, point.x);
-		x1 = std::min(x1, point.x);
-		y0 = std::max(y0, point.y);
-		y1 = std::min(y1, point.y);
+		x0 = std::min(x0, point.x);
+		x1 = std::max(x1, point.x);
+		y0 = std::min(y0, point.y);
+		y1 = std::max(y1, point.y);
 	}
-	setClip(Rect4i(Vector2i(Vector2f(x0, y0).floor()), Vector2i(Vector2f(x1, y1).ceil())));
+	setClip(Rect4i(Vector2i(Vector2f(x0, y0).round()), Vector2i(Vector2f(x1, y1).round())));
 }
 
 void Painter::setClip(std::optional<Rect4i> rect)
