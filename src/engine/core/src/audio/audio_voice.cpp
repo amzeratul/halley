@@ -194,6 +194,12 @@ float AudioVoice::getBaseGain() const
 void AudioVoice::setUserGain(float gain)
 {
 	userGain = gain;
+	userGainFader.stopAndSetValue(gain);
+}
+
+void AudioVoice::fadeUserGain(const AudioFade& fade, float gain)
+{
+	userGainFader.startFade(userGain, gain, fade);
 }
 
 float AudioVoice::getUserGain() const
@@ -245,6 +251,10 @@ void AudioVoice::update(gsl::span<const AudioChannelData> channels, const AudioP
 		if (fader.update(elapsedTime)) {
 			onFadeEnd();
 		}
+	}
+	if (userGainFader.isFading()) {
+		userGainFader.update(elapsedTime);
+		userGain = userGainFader.getCurrentValue();
 	}
 
 	// Doppler shift

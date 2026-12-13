@@ -862,7 +862,11 @@ bool AudioEventActionSetVolume::run(AudioEngine& engine, AudioEventId id, AudioE
 	
 	emitter.forVoices(*objectId, [&] (AudioVoice& voice)
 	{
-		voice.setUserGain(gain);
+		if (getFade().hasFade()) {
+			voice.fadeUserGain(getFade(), gain);
+		} else {
+			voice.setUserGain(gain);
+		}
 	});
 
 	return true;

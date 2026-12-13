@@ -37,6 +37,7 @@ namespace Halley {
 		void setBaseGain(float gain);
 		float getBaseGain() const;
 		void setUserGain(float gain);
+		void fadeUserGain(const AudioFade& fade, float gain);
 		float getUserGain() const;
 
 		void setPitch(float pitch);
@@ -89,6 +90,7 @@ namespace Halley {
 		uint32_t pendingPauses = 0;
 
 		AudioFader fader;
+		AudioFader userGainFader;
 		FadeEndBehaviour fadeEnd = FadeEndBehaviour::None;
 
 		std::shared_ptr<AudioSource> source;
