@@ -88,7 +88,8 @@ namespace Halley
 		virtual std::shared_ptr<IConnection> connect(const String& address) = 0;
 		virtual void disconnect() {}
 
-		virtual Vector<ConfigNode> getAvailableLobbyInfos() { return {}; }
+		[[nodiscard]] virtual Vector<ConfigNode> getAvailableLobbyInfos() const { return {}; }
+		[[nodiscard]] virtual String getLobbyParameter(const ConfigNode& lobby, const String& key) const { return {}; } // lobby is one of the entries returned in the previous call
 
 		[[nodiscard]] virtual std::optional<NetworkConnectError> getLastConnectError() const { return std::nullopt; }
 
