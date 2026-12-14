@@ -225,7 +225,16 @@ namespace Halley {
 		}
 
 		template <typename T>
-		const T* tryGetComponent(EntityId entityId)
+		T* tryGetComponent(EntityId entityId)
+		{
+			if (auto e = tryGetRawEntity(entityId)) [[likely]] {
+				return e->tryGetComponent<T>(true);
+			}
+			return nullptr;
+		}
+
+		template <typename T>
+		const T* tryGetComponent(EntityId entityId) const
 		{
 			if (auto e = tryGetRawEntity(entityId)) [[likely]] {
 				return e->tryGetComponent<T>(true);
