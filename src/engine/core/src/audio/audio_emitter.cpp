@@ -77,7 +77,11 @@ void AudioEmitter::makeTemporary()
 
 void AudioEmitter::setSwitchValue(const String& id, String value)
 {
-	switchValues[id] = std::move(value);
+	if (value.isEmpty()) {
+		switchValues.erase(id);
+	} else {
+		switchValues[id] = std::move(value);
+	}
 }
 
 void AudioEmitter::setVariableValue(const String& id, float value)
