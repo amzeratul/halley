@@ -190,6 +190,7 @@ namespace Halley {
 		[[nodiscard]] constexpr Vector2D floor() const { return Vector2D(static_cast<T>(std::floor(x)), static_cast<T>(std::floor(y))); }
 		[[nodiscard]] constexpr Vector2D ceil() const { return Vector2D(static_cast<T>(std::ceil(x)), static_cast<T>(std::ceil(y))); }
 		[[nodiscard]] constexpr Vector2D round() const { return Vector2D(static_cast<T>(std::round(x)), static_cast<T>(std::round(y))); }
+		[[nodiscard]] constexpr Vector2D snapNearInteger(float epsilon = 0.001f) const { return Vector2D(Halley::snapNearInteger<T>(x, epsilon), Halley::snapNearInteger<T>(y, epsilon)); }
 		[[nodiscard]] constexpr Vector2D quantize(float amount) const { return Vector2D(static_cast<T>(Halley::quantize(x, amount)), static_cast<T>(Halley::quantize(y, amount))); }
 		
 		// Gets the angle that this vector is pointing to

@@ -463,7 +463,7 @@ void UISizer::setRectBox(Rect4f rect, IUIElementListener* listener)
 	const int otherAxis = 1 - mainAxis;
 
 	const Vector2f sizerMinSize = computeMinimumSizeBox(false);
-	float spare = std::max(0.0f, (rect.getSize() - sizerMinSize)[mainAxis]);
+	float spare = snapNearInteger(std::max(0.0f, (rect.getSize() - sizerMinSize)[mainAxis]));
 	
 	bool first = true;
 	for (auto& e: entries) {
@@ -487,7 +487,7 @@ void UISizer::setRectBox(Rect4f rect, IUIElementListener* listener)
 			totalProportion -= p;
 			cellSize[mainAxis] = propSize;
 		}
-		cellSize[otherAxis] = rect.getSize()[otherAxis] - border[otherAxis] - border[otherAxis + 2];
+		cellSize[otherAxis] = snapNearInteger(rect.getSize()[otherAxis] - border[otherAxis] - border[otherAxis + 2]);
 
 		Vector2f curPos = pos + border.xy() + gapOffset;
 		const auto rect = Rect4f(curPos, curPos + cellSize);

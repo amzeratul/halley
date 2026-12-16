@@ -180,6 +180,13 @@ namespace Halley {
 		return std::fabs(a - b) <= nULPs * std::ldexp(std::numeric_limits<T>::epsilon(), exp);
 	}
 
+	template <typename T>
+	[[nodiscard]] constexpr T snapNearInteger(T val, float epsilon = 0.001f)
+	{
+		const auto rounded = std::round(val);
+		return std::abs(rounded - val) <= epsilon ? rounded : val;
+	}
+
 	namespace Detail {
 		template<class T> using QuantizeMember = decltype(std::declval<T>().quantize(std::declval<float>()));
 	}

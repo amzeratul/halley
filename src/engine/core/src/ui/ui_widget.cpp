@@ -208,7 +208,7 @@ void UIWidget::setRect(Rect4f rect, Rect4f cell, IUIElementListener* listener)
 	if (sizer) {
 		const auto border = getInnerBorder();
 		const auto p0 = getLayoutOriginPosition();
-		const auto size = getLayoutSize(rect.getSize());
+		const auto size = getLayoutSize(rect.getSize().snapNearInteger());
 		if (listener) {
 			onPreNotifySetRect(*listener);
 		}
@@ -1321,8 +1321,9 @@ void UIWidget::setWidgetRect(Rect4f rect)
 		position = rect.getTopLeft();
 		positionUpdated = true;
 	}
-	if (size != rect.getSize()) {
-		size = rect.getSize();
+	const auto newSize = rect.getSize().snapNearInteger();
+	if (size != newSize) {
+		size = newSize;
 		positionUpdated = true;
 	}
 }
