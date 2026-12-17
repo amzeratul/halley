@@ -36,7 +36,7 @@ void UISizerEntry::placeInside(Vector2f tl, Vector2f br, Rect4f origRect, Vector
 	// TL and BR might not be in strict rectangular order (i.e. TL could be to the bottom right of BR) when dealing with free sizers and borders
 	// Hence us not using Rect4f here
 
-	Vector2f cellSize = br - tl;
+	Vector2f cellSize = (br - tl).snapNearInteger();
 	Vector2f anchoring;
 	Vector2f size = minSize;
 
