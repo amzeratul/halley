@@ -368,6 +368,8 @@ void UIRoot::update(Time t, UIInputType activeInputType, spInputDevice mouse, sp
 		// Update input
 		if (mouse && activeInputType == UIInputType::Mouse) {
 			updateMouse(mouse, group->getKeyMods());
+		} else {
+			updateMouseOver({});
 		}
 		updateGamepadInput(manual);
 
