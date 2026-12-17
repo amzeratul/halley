@@ -84,6 +84,11 @@ public:
 
 	void playAudio(const String& eventId, EntityId entityId, AudioSystemPlayOptions options, AudioEventNetworkScope scope) override
 	{
+		if (entityId.isValid() && !getWorld().tryGetEntity(entityId).isValid()) {
+			Logger::logError("Trying to play audio event \"" + eventId + "\" on entity " + entityId.toDetailedString() + ", but entity was not found.", true);
+			return;
+		}
+
 		scope = resolveScope(eventId, scope);
 
 		if (scope == AudioEventNetworkScope::Local || scope == AudioEventNetworkScope::All) {
@@ -111,6 +116,12 @@ public:
 		AudioEventOptions eventOptions;
 		eventOptions.fromNetwork = fromNetwork;
 
+		if (!entityId.isValid()) {
+			// No entity passed
+			getAPI().audio->postEvent(eventId, eventOptions);
+			return;
+		}
+
 		if (!options.ignoreEmitter) {
 			if (const auto* source = sourceFamily.tryFind(entityId)) {
 				getAPI().audio->postEvent(eventId, source->audioSource.emitter, eventOptions);
@@ -118,14 +129,11 @@ public:
 			}
 		}
 
-		// Not using an emitter
+		// Not using an emitter, try playing at the position of entity
+		// Entities that have no position will not play the audio (they could be very far away)
 		if (auto pos = getPosition(entityId)) {
 			doPlayAudio(eventId, *pos, findRegion(*pos), options, fromNetwork);
-			return;
 		}
-
-		// Fallback
-		getAPI().audio->postEvent(eventId, eventOptions);
 	}
 
 	void doPlayAudio(const String& eventId, WorldPosition position, std::optional<AudioRegionId> regionId, AudioSystemPlayOptions options, bool fromNetwork)
