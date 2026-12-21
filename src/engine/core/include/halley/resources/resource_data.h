@@ -81,6 +81,7 @@ namespace Halley {
 	class ResourceDataStatic final : public ResourceData {
 	public:
 		ResourceDataStatic(String path);
+		ResourceDataStatic(gsl::span<const std::byte> bytes, String path, bool owning = true);
 		ResourceDataStatic(const void* data, size_t size, String path, bool owning = true);
 
 		void set(const void* data, size_t size, bool owning = true);

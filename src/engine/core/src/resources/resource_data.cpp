@@ -109,6 +109,13 @@ ResourceDataStatic::ResourceDataStatic(String path)
 {
 }
 
+ResourceDataStatic::ResourceDataStatic(gsl::span<const std::byte> bytes, String path, bool owning)
+	: ResourceData(path)
+	, loaded(false)
+{
+	set(bytes.data(), bytes.size(), owning);
+}
+
 ResourceDataStatic::ResourceDataStatic(const void* _data, size_t _size, String path, bool owning)
 	: ResourceData(path)
 	, loaded(false)

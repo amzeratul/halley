@@ -46,12 +46,13 @@ namespace Halley
 
 	public:
 		AudioClip(uint8_t numChannels);
+		AudioClip(gsl::span<const std::byte> bytes, const Metadata& meta = {});
 		~AudioClip() override;
 
 		AudioClip& operator=(AudioClip&& other) noexcept;
 
-		void loadFromStatic(std::shared_ptr<ResourceDataStatic> data, Metadata meta);
-		void loadFromStream(std::shared_ptr<ResourceDataStream> data, Metadata meta);
+		void loadFromStatic(std::shared_ptr<ResourceDataStatic> data, const Metadata& meta);
+		void loadFromStream(std::shared_ptr<ResourceDataStream> data, const Metadata& meta);
 
 		bool isLoaded() const override;
 		const String& getName() const override;
@@ -100,7 +101,7 @@ namespace Halley
 		ResourceLoader::LoaderFunc loaderFunc;
 		std::optional<ResourceMemoryUsage> lastLoadedMemoryUsage;
 
-		void load(std::shared_ptr<ResourceData> data, Metadata metadata, bool stream);
+		void load(std::shared_ptr<ResourceData> data, const Metadata& metadata, bool stream);
 	};
 
 	class AudioClipStreamHandle : public IAudioClipStreamHandle {
@@ -108,8 +109,7 @@ namespace Halley
 		AudioClipStreamHandle(const AudioClip& parent);
 
 		void seek(size_t pos);
-		void advance(size_t len);
-		VorbisData& getVorbisData();
+		size_t read(gsl::span<Vector<float>> dst);
 
 	private:
 		std::unique_ptr<VorbisData> vorbisData;

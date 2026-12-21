@@ -17,6 +17,13 @@ AudioClip::AudioClip(uint8_t numChannels)
 {
 }
 
+AudioClip::AudioClip(gsl::span<const std::byte> bytes, const Metadata& metadata)
+	: numChannels(1)
+	, useCount(0)
+{
+	loadFromStatic(std::make_shared<ResourceDataStatic>(bytes, "", false), metadata);
+}
+
 AudioClip::~AudioClip()
 {
 }
@@ -104,23 +111,23 @@ bool AudioClip::doRequestUnloading()
 	return true;
 }
 
-void AudioClip::loadFromStatic(std::shared_ptr<ResourceDataStatic> data, Metadata metadata)
+void AudioClip::loadFromStatic(std::shared_ptr<ResourceDataStatic> data, const Metadata& metadata)
 {
-	load(std::move(data), std::move(metadata), false);
+	load(std::move(data), metadata, false);
 }
 
-void AudioClip::loadFromStream(std::shared_ptr<ResourceDataStream> data, Metadata metadata)
+void AudioClip::loadFromStream(std::shared_ptr<ResourceDataStream> data, const Metadata& metadata)
 {
 	this->streamingResource = data;
-	load(std::move(data), std::move(metadata), true);
+	load(std::move(data), metadata, true);
 }
 
-void AudioClip::load(std::shared_ptr<ResourceData> data, Metadata metadata, bool stream)
+void AudioClip::load(std::shared_ptr<ResourceData> data, const Metadata& metadata, bool stream)
 {
 	auto vorbis = VorbisData(std::move(data), true);
 	if (vorbis.getSampleRate() != AudioConfig::sampleRate) {
 		throw Exception("Sound clip should be " + toString(AudioConfig::sampleRate) + " Hz.", HalleyExceptions::AudioEngine);
-	}	
+	}
 	numChannels = static_cast<uint8_t>(vorbis.getNumChannels());
 	sampleLength = vorbis.getNumSamples();
 	loopPoint = metadata.getInt("loopPoint", 0);
@@ -188,8 +195,7 @@ void AudioClip::prepareChannelData(size_t pos, size_t len, IAudioClipStreamHandl
 
 		auto& handle = *dynamic_cast<AudioClipStreamHandle*>(streamHandle);
 		handle.seek(pos);
-		handle.getVorbisData().read(buffer);
-		handle.advance(len);
+		handle.read(buffer);
 	} catch (std::exception& e) {
 		Logger::logError("Exception while trying to read data from AudioClip \"" + getAssetId() + "\":");
 		Logger::logException(e);
@@ -284,12 +290,12 @@ void AudioClipStreamHandle::seek(size_t pos)
 	}
 }
 
-void AudioClipStreamHandle::advance(size_t len)
+size_t AudioClipStreamHandle::read(gsl::span<Vector<float>> dst)
 {
-	streamPos += len;
-}
-
-VorbisData& AudioClipStreamHandle::getVorbisData()
-{
-	return *vorbisData;
+	if (dst.size() > 0) {
+		auto n = vorbisData->read(dst);
+		streamPos += dst[0].size();
+		return n;
+	}
+	return 0;
 }
