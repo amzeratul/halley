@@ -26,7 +26,7 @@ MiniMP3Decoder::MiniMP3Decoder(const AudioDecoder& data)
 	nChannels = info.channels;
 	sampleRate = info.hz;
 
-	const auto nSamples = info.samples;
+	const auto nSamples = info.samples / nChannels;
 	samples.resize(nChannels);
 	for (auto& s: samples) {
 		s.resize(nSamples);
