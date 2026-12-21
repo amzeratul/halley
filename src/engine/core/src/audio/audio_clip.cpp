@@ -125,9 +125,6 @@ void AudioClip::loadFromStream(std::shared_ptr<ResourceDataStream> data, const M
 void AudioClip::load(std::shared_ptr<ResourceData> data, const Metadata& metadata, bool stream)
 {
 	auto decoder = AudioDecoder(std::move(data), metadata.getValue("format").asEnum(AudioDecoderFormat::Unknown), true);
-	if (decoder.getSampleRate() != AudioConfig::sampleRate) {
-		throw Exception("Sound clip should be " + toString(AudioConfig::sampleRate) + " Hz.", HalleyExceptions::AudioEngine);
-	}
 	numChannels = static_cast<uint8_t>(decoder.getNumChannels());
 	sampleLength = decoder.getNumSamples();
 	loopPoint = metadata.getInt("loopPoint", 0);

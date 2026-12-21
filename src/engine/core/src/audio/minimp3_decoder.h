@@ -16,5 +16,10 @@ namespace Halley {
 		size_t tell() const override;
 
 	private:
+		int sampleRate = 0;
+		int nChannels = 0;
+		size_t pos = 0;
+
+		Vector<Vector<float>> samples;
 	};
 }
