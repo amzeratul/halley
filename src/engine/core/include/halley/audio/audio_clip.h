@@ -28,6 +28,7 @@ namespace Halley
 		virtual uint8_t getNumberOfChannels() const = 0;
 		virtual size_t getLength() const = 0; // in samples
 		virtual size_t getLoopPoint() const { return 0; } // in samples
+		virtual int getSampleRate() const { return AudioConfig::sampleRate; }
 
 		virtual bool hasStreamHandles() const { return false; }
 		virtual bool isLive() const { return false; }
@@ -60,6 +61,7 @@ namespace Halley
 		uint8_t getNumberOfChannels() const override;
 		size_t getLength() const override; // in samples
 		size_t getLoopPoint() const override; // in samples
+		int getSampleRate() const override;
 
 		bool hasStreamHandles() const override;
 		std::unique_ptr<IAudioClipStreamHandle> makeStreamHandle(size_t startPos) const override;
@@ -87,6 +89,7 @@ namespace Halley
 		size_t loopPoint = 0;
 		uint8_t numChannels = 0;
 		bool streaming = false;
+		int sampleRate = AudioConfig::sampleRate;
 
 		[[maybe_unused]] mutable uint8_t readsWithSeek = 0;
 		[[maybe_unused]] mutable uint8_t readsWithoutSeek = 0;

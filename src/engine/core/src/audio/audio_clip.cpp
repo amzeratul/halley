@@ -35,6 +35,7 @@ AudioClip& AudioClip::operator=(AudioClip&& other) noexcept
 	lastLoadedMemoryUsage.reset();
 
 	sampleLength = other.sampleLength;
+	sampleRate = other.sampleRate;
 	numChannels = other.numChannels;
 	loopPoint = other.loopPoint;
 	streaming = other.streaming;
@@ -127,6 +128,7 @@ void AudioClip::load(std::shared_ptr<ResourceData> data, const Metadata& metadat
 	auto decoder = AudioDecoder(std::move(data), metadata.getValue("format").asEnum(AudioDecoderFormat::Unknown), true);
 	numChannels = static_cast<uint8_t>(decoder.getNumChannels());
 	sampleLength = decoder.getNumSamples();
+	sampleRate = decoder.getSampleRate();
 	loopPoint = metadata.getInt("loopPoint", 0);
 	streaming = stream;
 
@@ -231,6 +233,11 @@ size_t AudioClip::getLoopPoint() const
 {
 	HalleyAssertDev(isLoaded());
 	return loopPoint;
+}
+
+int AudioClip::getSampleRate() const
+{
+	return sampleRate;
 }
 
 bool AudioClip::isLoaded() const

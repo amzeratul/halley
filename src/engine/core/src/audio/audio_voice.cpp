@@ -209,8 +209,9 @@ float AudioVoice::getUserGain() const
 
 void AudioVoice::setPitch(float pitch)
 {
-	if (resample || std::abs(pitch - 1.0f) > 0.001f) {
-		const auto freq = AudioConfig::sampleRate * pitch;
+	const auto freq = source->getSampleRate() * pitch;
+
+	if (resample || std::abs(freq - 48000.0f) > 1.0f) {
 		lastPitch = pitch;
 		
 		if (resample) {

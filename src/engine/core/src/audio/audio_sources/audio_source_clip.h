@@ -17,6 +17,7 @@ namespace Halley
 		bool getAudioData(size_t numSamples, AudioMultiChannelSamples dst) override;
 		bool isReady() const override;
 		size_t getSamplesLeft() const override;
+		int getSampleRate() const override;
 		void restart() override;
 		bool isLooping() override;
 		void prime() override;

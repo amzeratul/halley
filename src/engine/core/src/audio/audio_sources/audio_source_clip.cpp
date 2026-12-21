@@ -49,6 +49,11 @@ size_t AudioSourceClip::getSamplesLeft() const
 	return looping ? std::numeric_limits<size_t>::max() : (clip->getLength() - streams[0].playbackPos);
 }
 
+int AudioSourceClip::getSampleRate() const
+{
+	return clip->getSampleRate();
+}
+
 void AudioSourceClip::restart()
 {
 	streams[0] = {};
