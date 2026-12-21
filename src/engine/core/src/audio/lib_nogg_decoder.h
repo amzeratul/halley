@@ -1,6 +1,6 @@
 #ifdef WITH_LIBNOGG
 
-#include "halley/audio/vorbis_dec.h"
+#include "halley/audio/audio_decoder.h"
 
 typedef struct vorbis_t vorbis_t;
 

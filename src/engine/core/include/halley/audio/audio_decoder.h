@@ -27,21 +27,32 @@
 
 #include "halley/api/audio_api.h"
 
-#if defined(_MSC_VER) || defined(__clang__)
-using OggOffsetType = int64_t;
-#else
-using OggOffsetType = long int;
-#endif
-
 namespace Halley {
-	class IVorbisDecoder;
+	class IAudioDecoder;
 	class ResourceData;
 	class ResourceDataReader;
 
-	class VorbisData {
+	enum class AudioDecoderFormat : uint8_t {
+		Unknown,
+		OggVorbis,
+		MP3
+	};
+
+	template <>
+	struct EnumNames<AudioDecoderFormat> {
+		constexpr auto operator()() const {
+			return std::to_array({
+				"unknown",
+				"ogg",
+				"mp3"
+			});
+		}
+	};
+
+	class AudioDecoder {
 	public:
-		VorbisData(std::shared_ptr<ResourceData> resource, bool open);
-		~VorbisData();
+		AudioDecoder(std::shared_ptr<ResourceData> resource, AudioDecoderFormat format = AudioDecoderFormat::Unknown, bool open = true);
+		~AudioDecoder();
 
 		size_t read(gsl::span<Vector<float>> dst);
 		size_t read(AudioMultiChannelSamples dst, size_t nChannels);
@@ -66,15 +77,16 @@ namespace Halley {
 
 		std::shared_ptr<ResourceData> resource;
 		std::shared_ptr<ResourceDataReader> stream;
-		std::unique_ptr<IVorbisDecoder> decoder;
+		std::unique_ptr<IAudioDecoder> decoder;
 
+		AudioDecoderFormat format = AudioDecoderFormat::Unknown;
 		bool streaming;
 		bool error = false;
 	};
 
-	class IVorbisDecoder {
+	class IAudioDecoder {
 	public:
-		virtual ~IVorbisDecoder() = default;
+		virtual ~IAudioDecoder() = default;
 
 		virtual size_t read(AudioMultiChannelSamples dst, size_t nChannels) = 0;
 		virtual size_t getNumSamples() const = 0; // Per channel

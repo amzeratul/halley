@@ -266,6 +266,7 @@ set(SOURCES
         "src/audio/audio_buffer.cpp"
         "src/audio/audio_clip.cpp"
         "src/audio/audio_clip_streaming.cpp"
+        "src/audio/audio_decoder.cpp"
         "src/audio/audio_emitter.cpp"
         "src/audio/audio_emitter_handle_impl.cpp"
         "src/audio/audio_engine.cpp"
@@ -294,7 +295,7 @@ set(SOURCES
         "src/audio/sub_objects/audio_sub_object_switch.cpp"
         "src/audio/lib_nogg_decoder.cpp"
         "src/audio/lib_vorbis_decoder.cpp"
-        "src/audio/vorbis_dec.cpp"
+        "src/audio/minimp3_decoder.cpp"
 
         "src/audio/resampler.cpp"
         
@@ -757,6 +758,7 @@ set(HEADERS
         "include/halley/audio/audio_buffer.h"
         "include/halley/audio/audio_clip.h"
         "include/halley/audio/audio_clip_streaming.h"
+        "include/halley/audio/audio_decoder.h"
         "include/halley/audio/audio_env.h"
         "include/halley/audio/audio_event.h"
         "include/halley/audio/audio_expression.h"
@@ -768,7 +770,6 @@ set(HEADERS
         "include/halley/audio/audio_source.h"
         "include/halley/audio/audio_sub_object.h"
         "include/halley/audio/halley_audio.h"
-        "include/halley/audio/vorbis_dec.h"
         "include/halley/audio/sub_objects/audio_sub_object_clips.h"
         "include/halley/audio/sub_objects/audio_sub_object_layers.h"
         "include/halley/audio/sub_objects/audio_sub_object_sequence.h"
@@ -787,6 +788,7 @@ set(HEADERS
         "src/audio/audio_mixer.h"
         "src/audio/audio_region.h"
         "src/audio/audio_voice.h"
+        "src/audio/minimp3_decoder.h"
         "src/audio/lib_vorbis_decoder.h"
         "src/audio/lib_nogg_decoder.h"
 

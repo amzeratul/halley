@@ -2,7 +2,7 @@
 #include "halley/tools/assets/import_assets_database.h"
 #include "halley/bytes/byte_serializer.h"
 #include "halley/resources/metadata.h"
-#include "halley/audio/vorbis_dec.h"
+#include "halley/audio/audio_decoder.h"
 #include "halley/audio/resampler.h"
 
 #include "ogg/ogg.h"
@@ -31,12 +31,19 @@ void AudioImporter::import(const ImportingAsset& asset, IAssetCollector& collect
 	bool needsResampling = false;
 	size_t numSamples = 0;
 
-	if (mainFile.getExtension() == ".ogg") { // assuming Ogg Vorbis
+	AudioDecoderFormat format = AudioDecoderFormat::Unknown;
+	if (mainFile.getExtension() == ".ogg") {
+		format = AudioDecoderFormat::OggVorbis; // assuming Vorbis for .ogg
+	} else if (mainFile.getExtension() == ".mp3") {
+		format = AudioDecoderFormat::MP3;
+	}
+
+	if (format != AudioDecoderFormat::Unknown) {
 		// Load vorbis data
-		VorbisData vorbis(resData, true);
-		numChannels = vorbis.getNumChannels();
-		numSamples = vorbis.getNumSamples();
-		sampleRate = vorbis.getSampleRate();
+		AudioDecoder audioData(resData, format, true);
+		numChannels = audioData.getNumChannels();
+		numSamples = audioData.getNumSamples();
+		sampleRate = audioData.getSampleRate();
 		samples.resize(numChannels);
 		for (size_t i = 0; i < numChannels; ++i) {
 			samples[i].resize(numSamples);
@@ -44,7 +51,7 @@ void AudioImporter::import(const ImportingAsset& asset, IAssetCollector& collect
 
 		// Decode
 		if (sampleRate != 48000) {
-			vorbis.read(samples);
+			audioData.read(samples);
 			needsResampling = true;
 		}
 	} else {

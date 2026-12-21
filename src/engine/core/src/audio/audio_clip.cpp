@@ -2,7 +2,7 @@
 
 #include "audio_mixer.h"
 #include "halley/resources/resource_data.h"
-#include "halley/audio/vorbis_dec.h"
+#include "halley/audio/audio_decoder.h"
 #include "halley/resources/metadata.h"
 #include "halley/concurrency/concurrent.h"
 #include "halley/support/debug.h"
@@ -124,12 +124,12 @@ void AudioClip::loadFromStream(std::shared_ptr<ResourceDataStream> data, const M
 
 void AudioClip::load(std::shared_ptr<ResourceData> data, const Metadata& metadata, bool stream)
 {
-	auto vorbis = VorbisData(std::move(data), true);
-	if (vorbis.getSampleRate() != AudioConfig::sampleRate) {
+	auto decoder = AudioDecoder(std::move(data), metadata.getValue("format").asEnum(AudioDecoderFormat::Unknown), true);
+	if (decoder.getSampleRate() != AudioConfig::sampleRate) {
 		throw Exception("Sound clip should be " + toString(AudioConfig::sampleRate) + " Hz.", HalleyExceptions::AudioEngine);
 	}
-	numChannels = static_cast<uint8_t>(vorbis.getNumChannels());
-	sampleLength = vorbis.getNumSamples();
+	numChannels = static_cast<uint8_t>(decoder.getNumChannels());
+	sampleLength = decoder.getNumSamples();
 	loopPoint = metadata.getInt("loopPoint", 0);
 	streaming = stream;
 
@@ -139,10 +139,10 @@ void AudioClip::load(std::shared_ptr<ResourceData> data, const Metadata& metadat
 		for (size_t i = 0; i < numChannels; ++i) {
 			samples[i].resize(sampleLength);
 		}
-		vorbis.read(samples);
+		decoder.read(samples);
 	}
 	
-	vorbis.close();
+	decoder.close();
 
 	doneLoading();
 }
@@ -279,13 +279,20 @@ void AudioClip::decUseCounter() const
 
 AudioClipStreamHandle::AudioClipStreamHandle(const AudioClip& parent)
 {
-	vorbisData = std::make_unique<VorbisData>(parent.streamingResource, true);
+	const auto& path = parent.streamingResource->getPath();
+	AudioDecoderFormat format = AudioDecoderFormat::Unknown;
+	if (path.endsWith("ogg")) {
+		format = AudioDecoderFormat::OggVorbis;
+	} else if (path.endsWith("mp3")) {
+		format = AudioDecoderFormat::MP3;
+	}
+	audioData = std::make_unique<AudioDecoder>(parent.streamingResource, format, true);
 }
 
 void AudioClipStreamHandle::seek(size_t pos)
 {
 	if (streamPos != pos) {
-		vorbisData->seek(pos);
+		audioData->seek(pos);
 		streamPos = pos;
 	}
 }
@@ -293,7 +300,7 @@ void AudioClipStreamHandle::seek(size_t pos)
 size_t AudioClipStreamHandle::read(gsl::span<Vector<float>> dst)
 {
 	if (dst.size() > 0) {
-		auto n = vorbisData->read(dst);
+		auto n = audioData->read(dst);
 		streamPos += dst[0].size();
 		return n;
 	}

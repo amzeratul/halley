@@ -32,7 +32,7 @@ namespace {
 	}
 }
 
-LibVorbisDecoder::LibVorbisDecoder(const VorbisData& data)
+LibVorbisDecoder::LibVorbisDecoder(const AudioDecoder& data)
 	: data(data)
 {
 	ov_callbacks callbacks;
@@ -188,7 +188,7 @@ int LibVorbisDecoder::vorbisClose(void *)
 long LibVorbisDecoder::vorbisTell(void *datasource)
 {
 	const LibVorbisDecoder& dec = *static_cast<LibVorbisDecoder*>(datasource);
-	const VorbisData& data = dec.data;
+	const AudioDecoder& data = dec.data;
 
 	if (data.isStreaming()) {
 		return static_cast<long>(data.getStream()->tell());

@@ -9,7 +9,7 @@ namespace Halley
 	class AudioBuffersRef;
 	class AudioBufferPool;
 	class ResourceLoader;
-	class VorbisData;
+	class AudioDecoder;
 	class AudioClipStreamHandle;
 
 	class IAudioClipStreamHandle {
@@ -112,7 +112,7 @@ namespace Halley
 		size_t read(gsl::span<Vector<float>> dst);
 
 	private:
-		std::unique_ptr<VorbisData> vorbisData;
+		std::unique_ptr<AudioDecoder> audioData;
 		size_t streamPos = 0;
 	};
 }

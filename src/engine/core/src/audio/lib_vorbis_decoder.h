@@ -1,13 +1,19 @@
 #pragma once
 
-#include "halley/audio/vorbis_dec.h"
+#include "halley/audio/audio_decoder.h"
 
 struct OggVorbis_File;
 
+#if defined(_MSC_VER) || defined(__clang__)
+using OggOffsetType = int64_t;
+#else
+using OggOffsetType = long int;
+#endif
+
 namespace Halley {
-	class LibVorbisDecoder : public IVorbisDecoder {
+	class LibVorbisDecoder : public IAudioDecoder {
 	public:
-		LibVorbisDecoder(const VorbisData& data);
+		LibVorbisDecoder(const AudioDecoder& data);
 		~LibVorbisDecoder() override;
 
 		size_t read(AudioMultiChannelSamples dst, size_t nChannels) override;
@@ -18,7 +24,7 @@ namespace Halley {
 		size_t tell() const override;
 
 	private:
-		const VorbisData& data;
+		const AudioDecoder& data;
 
 		OggVorbis_File* handle = nullptr;
 		size_t pos = 0;

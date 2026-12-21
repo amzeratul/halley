@@ -20,20 +20,22 @@
 \*****************************************************************/
 
 #include "halley/utils/utils.h"
-#include "halley/audio/vorbis_dec.h"
+#include "halley/audio/audio_decoder.h"
 
 #include "halley/resources/resource_data.h"
 #include "halley/support/assert.h"
 
 #include "lib_nogg_decoder.h"
 #include "lib_vorbis_decoder.h"
+#include "minimp3_decoder.h"
 
 using namespace Halley;
 
 
-VorbisData::VorbisData(std::shared_ptr<ResourceData> resource, bool doOpen)
+AudioDecoder::AudioDecoder(std::shared_ptr<ResourceData> resource, AudioDecoderFormat format, bool doOpen)
 	: resource(resource)
 	, decoder(nullptr)
+	, format(format)
 	, streaming(std::dynamic_pointer_cast<ResourceDataStream>(resource))
 {
 	if (doOpen) {
@@ -41,12 +43,12 @@ VorbisData::VorbisData(std::shared_ptr<ResourceData> resource, bool doOpen)
 	}
 }
 
-VorbisData::~VorbisData()
+AudioDecoder::~AudioDecoder()
 {
 	close();
 }
 
-void VorbisData::open()
+void AudioDecoder::open()
 {
 	close();
 
@@ -63,25 +65,38 @@ void VorbisData::open()
 		stream = std::dynamic_pointer_cast<ResourceDataStream>(resource)->getReader();
 	}
 
-#ifdef WITH_LIBNOGG
-	decoder = std::make_unique<LibNoggDecoder>(*this);
-#else
-	decoder = std::make_unique<LibVorbisDecoder>(*this);
-#endif
+	if (format == AudioDecoderFormat::Unknown) {
+		// TODO: autodetect?
+		format = AudioDecoderFormat::OggVorbis;
+	}
+	
+	if (format == AudioDecoderFormat::OggVorbis) {
+		#ifdef WITH_LIBNOGG
+		decoder = std::make_unique<LibNoggDecoder>(*this);
+		#else
+		decoder = std::make_unique<LibVorbisDecoder>(*this);
+		#endif
+	} else if (format == AudioDecoderFormat::MP3) {
+		decoder = std::make_unique<MiniMP3Decoder>(*this);
+	}
+
+	if (!decoder) {
+		error = true;
+	}
 }
 
-void VorbisData::close()
+void AudioDecoder::close()
 {
 	decoder = {};
 }
 
-void VorbisData::reset()
+void AudioDecoder::reset()
 {
 	close();
 	open();
 }
 
-size_t VorbisData::read(gsl::span<Vector<float>> dst)
+size_t AudioDecoder::read(gsl::span<Vector<float>> dst)
 {
 	AudioMultiChannelSamples samplesSpan;
 	for (size_t i = 0; i < dst.size(); ++i) {
@@ -90,7 +105,7 @@ size_t VorbisData::read(gsl::span<Vector<float>> dst)
 	return read(samplesSpan, dst.size());
 }
 
-size_t VorbisData::read(AudioMultiChannelSamples dst, size_t nChannels)
+size_t AudioDecoder::read(AudioMultiChannelSamples dst, size_t nChannels)
 {
 	if (!decoder) {
 		open();
@@ -110,7 +125,7 @@ size_t VorbisData::read(AudioMultiChannelSamples dst, size_t nChannels)
 	return decoder->read(dst, nChannels);
 }
 
-size_t VorbisData::getNumSamples() const
+size_t AudioDecoder::getNumSamples() const
 {
 	if (!decoder || error || (stream && !stream->isAvailable())) {
 		return 0;
@@ -119,7 +134,7 @@ size_t VorbisData::getNumSamples() const
 	return decoder->getNumSamples();
 }
 
-int VorbisData::getSampleRate() const
+int AudioDecoder::getSampleRate() const
 {
 	if (!decoder || error || (stream && !stream->isAvailable())) {
 		return 0;
@@ -128,7 +143,7 @@ int VorbisData::getSampleRate() const
 	return decoder->getSampleRate();
 }
 
-int VorbisData::getNumChannels() const
+int AudioDecoder::getNumChannels() const
 {
 	if (error || (stream && !stream->isAvailable())) {
 		return 0;
@@ -137,7 +152,7 @@ int VorbisData::getNumChannels() const
 	return decoder->getNumChannels();
 }
 
-void VorbisData::seek(size_t sample)
+void AudioDecoder::seek(size_t sample)
 {
 	if (!decoder) {
 		open();
@@ -148,12 +163,12 @@ void VorbisData::seek(size_t sample)
 	decoder->seek(sample);
 }
 
-size_t VorbisData::tell() const
+size_t AudioDecoder::tell() const
 {
 	return decoder ? decoder->tell() : 0;
 }
 
-size_t VorbisData::getSizeBytes() const
+size_t AudioDecoder::getSizeBytes() const
 {
 	if (streaming) {
 		return sizeof(ResourceDataStream);
@@ -163,17 +178,17 @@ size_t VorbisData::getSizeBytes() const
 	}
 }
 
-bool VorbisData::isStreaming() const
+bool AudioDecoder::isStreaming() const
 {
 	return streaming;
 }
 
-const std::shared_ptr<ResourceData>& VorbisData::getResource() const
+const std::shared_ptr<ResourceData>& AudioDecoder::getResource() const
 {
 	return resource;
 }
 
-const std::shared_ptr<ResourceDataReader>& VorbisData::getStream() const
+const std::shared_ptr<ResourceDataReader>& AudioDecoder::getStream() const
 {
 	return stream;
 }
