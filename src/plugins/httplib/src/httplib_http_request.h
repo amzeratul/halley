@@ -12,9 +12,14 @@ namespace Halley {
 
 		HTTPLibHTTPRequest& operator=(HTTPLibHTTPRequest&& other) = default;
 
+		void setMethod(HTTPMethod method);
+		void setURL(const String& url);
 		void setBody(const String& contentType, const Bytes& data) override;
 		void setHeader(const String& headerName, const String& headerValue) override;
 		void setProgressCallback(std::function<bool(uint64_t current, uint64_t total)> callback) override;
+
+		String getURL() const;
+		bool isSameURL(const String& url) const;
 		
 		Future<std::unique_ptr<HTTPResponse>> send() override;
 
@@ -30,6 +35,8 @@ namespace Halley {
 		HTTPRequestOptions options;
 
 		httplib::Result run();
+
+		static void doSend(HTTPLibHTTPRequest request, Promise<std::unique_ptr<HTTPResponse>> promise);
 	};
 
 	

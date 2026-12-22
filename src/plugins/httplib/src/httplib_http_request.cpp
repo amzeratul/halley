@@ -38,6 +38,16 @@ HTTPLibHTTPRequest::HTTPLibHTTPRequest(HTTPMethod method, std::pair<String, Stri
 	};
 }
 
+void HTTPLibHTTPRequest::setMethod(HTTPMethod method)
+{
+	this->method = method;
+}
+
+void HTTPLibHTTPRequest::setURL(const String& url)
+{
+	std::tie(host, path) = parseURL(url);
+}
+
 void HTTPLibHTTPRequest::setBody(const String& contentType, const Bytes& data)
 {
 	this->contentType = contentType;
@@ -52,6 +62,16 @@ void HTTPLibHTTPRequest::setHeader(const String& headerName, const String& heade
 void HTTPLibHTTPRequest::setProgressCallback(std::function<bool(uint64_t, uint64_t)> callback)
 {
 	progress = callback;
+}
+
+String HTTPLibHTTPRequest::getURL() const
+{
+	return host + "/" + path;
+}
+
+bool HTTPLibHTTPRequest::isSameURL(const String& url) const
+{
+	return std::pair(host, path) == parseURL(url);
 }
 
 httplib::Result HTTPLibHTTPRequest::run()
@@ -83,14 +103,54 @@ httplib::Result HTTPLibHTTPRequest::run()
 
 Future<std::unique_ptr<HTTPResponse>> HTTPLibHTTPRequest::send()
 {
-	auto& self = *this;
-	return Concurrent::execute(Executors::getImmediate(), [&self] () -> HTTPLibHTTPRequest
+	Promise<std::unique_ptr<HTTPResponse>> promise;
+	auto future = promise.getFuture();
+
+	Concurrent::execute(Executors::getImmediate(), [this] () -> HTTPLibHTTPRequest
 	{
-		return HTTPLibHTTPRequest(std::move(self));
-	}).then(Executors::getCPU(), [] (HTTPLibHTTPRequest request) mutable -> std::unique_ptr<HTTPResponse>
+		return std::move(*this);
+	}).then(Executors::getCPU(), [promise = std::move(promise)] (HTTPLibHTTPRequest request) mutable
 	{
-		return std::make_unique<HTTPLibHTTPResponse>(request.run());
+		doSend(std::move(request), std::move(promise));
 	});
+
+	return future;
+}
+
+void HTTPLibHTTPRequest::doSend(HTTPLibHTTPRequest request, Promise<std::unique_ptr<HTTPResponse>> promise)
+{
+	constexpr static int maxAttempts = 3;
+	constexpr static int maxRedirects = 5;
+	int nAttempts = 1;
+	int nRedirects = 0;
+
+	auto isRedirect = [&](int code)
+	{
+		return code == 301 || code == 302 || code == 307 || code == 308;
+	};
+
+	for (int i = 0; true; ++i) {
+		auto response = HTTPLibHTTPResponse(request.run());
+
+		// Try again
+		if (response.getResponseCode() == 0 && nAttempts < maxAttempts) {
+			++nAttempts;
+			continue;
+		}
+
+		// Redirect
+		if (isRedirect(response.getResponseCode()) && nRedirects < maxRedirects
+			&& !response.getRedirectLocation().isEmpty() && !request.isSameURL(response.getRedirectLocation())) {
+			++nRedirects;
+			nAttempts = 1;
+			request.setURL(response.getRedirectLocation());
+			continue;
+		}
+
+		// Done
+		promise.setValue(std::make_unique<HTTPLibHTTPResponse>(std::move(response)));
+		return;
+	}
 }
 
 HTTPLibHTTPResponse::HTTPLibHTTPResponse(httplib::Result result)
@@ -98,7 +158,7 @@ HTTPLibHTTPResponse::HTTPLibHTTPResponse(httplib::Result result)
 	if (result) {
 		responseCode = result->status;
 		body = Bytes(std::begin(result->body), std::end(result->body));
-		if (responseCode == 301) {
+		if (responseCode == 301 || responseCode == 302 || responseCode == 307 || responseCode == 308) {
 			if (result->has_header("Location")) {
 				location = result->get_header_value("Location");
 			}
