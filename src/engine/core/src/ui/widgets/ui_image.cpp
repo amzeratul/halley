@@ -72,6 +72,8 @@ void UIImage::setSprite(Sprite s)
 		setMinSize(spriteSize);
 	}
 	dirty = true;
+
+	update(0, false);
 }
 
 Sprite& UIImage::getSprite()
