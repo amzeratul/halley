@@ -486,6 +486,12 @@ std::shared_ptr<ISaveData> SystemSDL::getStorageContainer(SaveDataType type, con
 	return std::make_shared<SDLSaveData>(type, getStorageContainerPath(type, containerName), saveCryptKey);
 }
 
+std::shared_ptr<ISaveData> SystemSDL::getStorageContainerAt(SaveDataType type, const Path& storagePath, const String& containerName)
+{
+	Path dir = containerName.isEmpty() ? storagePath : storagePath / containerName / ".";
+	return std::make_shared<SDLSaveData>(type, dir, saveCryptKey);
+}
+
 void SystemSDL::setEnvironment(Environment* env)
 {
 	for (int i = 0; i <= int(SaveDataType::Cache); ++i) {

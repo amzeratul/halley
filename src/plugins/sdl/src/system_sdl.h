@@ -50,6 +50,7 @@ namespace Halley
 
 		Path getStorageContainerPath(SaveDataType type, const String& containerName) const override;
 		std::shared_ptr<ISaveData> getStorageContainer(SaveDataType type, const String& containerName) override;
+		std::shared_ptr<ISaveData> getStorageContainerAt(SaveDataType type, const Path& storagePath, const String& containerName = "") override;
 
 		void setEnvironment(Environment* env) override;
 
