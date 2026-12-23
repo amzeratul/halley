@@ -276,7 +276,7 @@ namespace Halley
 			});
 		}
 
-		static Future<T> makeImmediate(DataType value)
+		[[nodiscard]] static Future<T> makeImmediate(DataType value)
 		{
 			return Future<T>(std::make_shared<FutureData<DataType>>(std::move(value)));
 		}
