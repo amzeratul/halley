@@ -4,6 +4,11 @@ using namespace Halley;
 
 void LocStringUploadChunkData::Entry::makeDiff()
 {
+	StringDiffOptions options;
+	options.collapseSmall = true;
+	options.makeWhitespaceVisible = true;
+	options.mergeAdjacentAddsAndRemoves = true;
+
 	Vector<StringDiffEntry> diff;
 	if (type == LocStringUploadEntryType::Modified) {
 		diff = StringDiff::makeWordDiff(*remoteValue, value);
