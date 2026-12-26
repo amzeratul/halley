@@ -43,6 +43,8 @@ namespace Halley {
 		bool isLocalClip = false;
 		mutable uint8_t drawing = 0;
 		std::optional<Rect4f> clip;
+
+		void updateSprite();
 	};
 
 	class UIImageVisibleBehaviour : public UIBehaviour {

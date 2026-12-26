@@ -37,16 +37,7 @@ void UIImage::draw(UIPainter& painter) const
 void UIImage::update(Time t, bool moved)
 {
 	if (moved || dirty) {
-		Vector2f basePos = getPosition();
-		Vector2f imgBaseSize = sprite.getSize() + topLeftBorder + bottomRightBorder;
-		if (useClipForPos && sprite.getClip()) {
-			auto c = sprite.getClip().value();
-			basePos -= c.getTopLeft();
-			imgBaseSize = Vector2f::min(c.getSize(), imgBaseSize);
-		}
-		sprite
-			.setPos(basePos)
-			.setScale(getSize() / imgBaseSize);
+		updateSprite();
 		dirty = false;
 	}
 	if (drawing > 0) {
@@ -73,7 +64,21 @@ void UIImage::setSprite(Sprite s)
 	}
 	dirty = true;
 
-	update(0, false);
+	updateSprite();
+}
+
+void UIImage::updateSprite()
+{
+	Vector2f basePos = getPosition();
+	Vector2f imgBaseSize = sprite.getSize() + topLeftBorder + bottomRightBorder;
+	if (useClipForPos && sprite.getClip()) {
+		auto c = sprite.getClip().value();
+		basePos -= c.getTopLeft();
+		imgBaseSize = Vector2f::min(c.getSize(), imgBaseSize);
+	}
+	sprite
+		.setPos(basePos)
+		.setScale(getSize() / imgBaseSize);
 }
 
 Sprite& UIImage::getSprite()
