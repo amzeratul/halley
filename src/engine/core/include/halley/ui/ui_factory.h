@@ -174,6 +174,7 @@ namespace Halley
 		std::shared_ptr<UIWidget> makeBaseWidget(const ConfigNode& node);
 		std::shared_ptr<UIWidget> makeLabel(const ConfigNode& node);
 		std::shared_ptr<UIWidget> makeButton(const ConfigNode& node);
+		std::shared_ptr<UIWidget> makeClickable(const ConfigNode& node);
 		std::shared_ptr<UIWidget> makeTextInput(const ConfigNode& node);
 		std::shared_ptr<UIWidget> makeSpinControl(const ConfigNode& entryNode);
 		std::shared_ptr<UIWidget> makeSpinControl2(const ConfigNode& entryNode);
@@ -209,6 +210,7 @@ namespace Halley
 		UIFactoryWidgetProperties getBaseWidgetProperties() const;
 		UIFactoryWidgetProperties getLabelProperties() const;
 		UIFactoryWidgetProperties getButtonProperties() const;
+		UIFactoryWidgetProperties getClickableProperties() const;
 		UIFactoryWidgetProperties getTextInputProperties() const;
 		UIFactoryWidgetProperties getSpinControlProperties() const;
 		UIFactoryWidgetProperties getSpinControl2Properties() const;

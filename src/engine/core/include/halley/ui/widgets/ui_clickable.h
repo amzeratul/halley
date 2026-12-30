@@ -48,7 +48,7 @@ namespace Halley {
 		void update(Time t, bool moved) override;
 		virtual void onStateChanged(State prev, State next);
 		bool setState(State state);
-		virtual void doSetState(State state) = 0;
+		virtual void doSetState(State state);
 		State getCurState() const;
 		bool updateButton();
 		void doForceUpdate();

@@ -81,6 +81,7 @@ void UIClickable::doForceUpdate()
 
 void UIClickable::onClicked(Vector2f mousePos, KeyMods keyMods)
 {
+	sendEvent(UIEvent(UIEventType::ButtonClicked, getId(), KeyCode(0), keyMods));
 }
 
 void UIClickable::onDoubleClicked(Vector2f mousePos, KeyMods keyMods)
@@ -89,6 +90,7 @@ void UIClickable::onDoubleClicked(Vector2f mousePos, KeyMods keyMods)
 
 void UIClickable::onRightClicked(Vector2f mousePos, KeyMods keyMods)
 {
+	sendEvent(UIEvent(UIEventType::ButtonRightClicked, getId(), KeyCode(0), keyMods));
 }
 
 void UIClickable::onRightDoubleClicked(Vector2f mousePos, KeyMods keyMods)
@@ -155,6 +157,10 @@ bool UIClickable::setState(State state)
 		return true;
 	}
 	return false;
+}
+
+void UIClickable::doSetState(State state)
+{
 }
 
 void UIClickable::onEnabledChanged()

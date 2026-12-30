@@ -76,6 +76,7 @@ UIFactory::UIFactory(const HalleyAPI& api, Resources& resources, const I18N& i18
 	addFactory("widget", [=, this] (const ConfigNode& node) { return makeBaseWidget(node); }, getBaseWidgetProperties());
 	addFactory("label", [=, this] (const ConfigNode& node) { return makeLabel(node); }, getLabelProperties());
 	addFactory("button", [=, this] (const ConfigNode& node) { return makeButton(node); }, getButtonProperties());
+	addFactory("clickable", [=, this] (const ConfigNode& node) { return makeClickable(node); }, getClickableProperties());
 	addFactory("textInput", [=, this] (const ConfigNode& node) { return makeTextInput(node); }, getTextInputProperties());
 	addFactory("spinControl", [=, this] (const ConfigNode& node) { return makeSpinControl(node); }, getSpinControlProperties());
 	addFactory("spinControl2", [=, this] (const ConfigNode& node) { return makeSpinControl2(node); }, getSpinControl2Properties());
@@ -976,6 +977,40 @@ std::shared_ptr<UIWidget> UIFactory::makeButton(const ConfigNode& entryNode)
 	}
 
 	result->setPreciseClick(node["preciseClick"].asBool(false));
+
+	return result;
+}
+
+UIFactoryWidgetProperties UIFactory::getClickableProperties() const
+{
+	UIFactoryWidgetProperties result;
+	result.name = "Clickable";
+	result.iconName = "widget_icons/button.png";
+	result.canHaveChildren = true;
+	result.entries.emplace_back("Mouse Border", "mouseBorder", "Halley::Vector4f", Vector<String>{"0", "0", "0", "0"});
+	result.entries.emplace_back("Mouse Only", "mouseOnly", "bool", Vector<String>{"false"});
+	return result;
+}
+
+std::shared_ptr<UIWidget> UIFactory::makeClickable(const ConfigNode& entryNode)
+{
+	auto& node = entryNode["widget"];
+	auto id = node["id"].asString("");
+	auto label = parseLabel(node);
+
+	auto sizer = makeSizerOrDefault(entryNode, UISizer());
+	auto result = std::make_shared<UIClickable>(id, Vector2f(), std::move(sizer));
+
+	if (node.hasKey("mouseBorder")) {
+		result->setMouseExtraBorder(node["mouseBorder"].asVector4f(Vector4f()));
+	}
+
+	if (node["mouseOnly"].asBool(false)) {
+		Vector<UIInputType> inputs;
+		inputs.push_back(UIInputType::Mouse);
+		inputs.push_back(UIInputType::Keyboard);
+		result->setOnlyEnabledWithInputs(inputs);
+	}
 
 	return result;
 }
