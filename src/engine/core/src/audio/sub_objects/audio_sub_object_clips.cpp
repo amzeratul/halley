@@ -137,9 +137,7 @@ std::unique_ptr<AudioSource> AudioSubObjectClips::makeSource(AudioEngine& engine
 	}
 
 	if (!loop) {
-		for (auto& otherClip: clipData) {
-			otherClip->markBackgroundLoaded();
-		}
+		markBackgroundLoaded();
 	}
 
 	clip->markActivelyInUse();
